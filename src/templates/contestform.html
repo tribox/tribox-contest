@@ -50,7 +50,7 @@
 
         [% import "/contestscrambles.html" as contestscrambles %]
         [[ contestscrambles.print(eid=eid) ]]
-        [[ eventnotice.pill(eid) ]]
+        [[ eventnotice.pill(eid, 'event-pill-form') ]]
         [% import "contesttimeform.html" as contesttimeform %]
         [[ contesttimeform.print(eid=eid, useInput=True, clickable=True) ]]
 

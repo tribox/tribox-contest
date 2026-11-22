@@ -18,8 +18,8 @@
 [%- if eid.endswith('oh') -%]片手[%- else -%]目隠し[%- endif -%]
 [%- endmacro %]
 
-[% macro pill(eid) -%]
-<div class="event-pill[% if is_warn(eid) %] event-pill-warn[% endif %]" ng-show="events['e[[ eid ]]']">
+[% macro pill(eid, extra_class='') -%]
+<div class="event-pill[% if is_warn(eid) %] event-pill-warn[% endif %][% if extra_class %] [[ extra_class ]][% endif %]" ng-show="events['e[[ eid ]]']">
   <span class="cubing-icon event-[[ eid ]] event-pill-icon"></span>{{ events['e[[ eid ]]'].name }}
 </div>
 [%- endmacro %]

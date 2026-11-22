@@ -763,6 +763,11 @@ table.profile td {
   line-height: 1;
 }
 
+.event-pill-form {
+  margin-top: 30px;
+  margin-bottom: 20px;
+}
+
 .event-pill-warn {
   border-color: var(--color-text);
   background: var(--color-text);
