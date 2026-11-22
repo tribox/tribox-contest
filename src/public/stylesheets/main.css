@@ -690,3 +690,145 @@ table.profile td {
   color: var(--color-text);
   font-size: 14px;
 }
+
+/* ========================================
+ * 種目の表示（見出し・ピル・開始前の確認）
+ * 片手・目隠しの取り違えを防ぐため、注意が必要な種目は塗りのピルと確認を出す。
+ * ======================================== */
+
+.event-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.event-header-icon {
+  flex-shrink: 0;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.event-header-body {
+  min-width: 0;
+}
+
+.event-format {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 1.4;
+  vertical-align: 2px;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+.event-format-average {
+  background: #d1dffa;
+}
+
+.event-format-mean {
+  background: #faf0d1;
+}
+
+.event-format-best3 {
+  background: #d6f5d6;
+}
+
+.event-format-best1 {
+  background: #cffafa;
+}
+
+.event-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  margin: 20px auto 0;
+  padding: 3px 14px 3px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: #fff;
+}
+
+.event-pill-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.event-pill-warn {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: #fff;
+  font-weight: bold;
+}
+
+.event-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.event-confirm.hide {
+  display: none;
+}
+
+.event-confirm-box {
+  width: 100%;
+  max-width: 280px;
+  padding: 24px 22px 16px;
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+  color: var(--color-text);
+}
+
+.event-confirm-icon {
+  display: block;
+  font-size: 64px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.event-confirm-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.event-confirm-text {
+  margin: 6px 0 16px;
+  font-size: 13px;
+}
+
+.event-confirm-start {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-text);
+  color: #fff;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.event-confirm-back {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--color-link);
+}
