@@ -170,6 +170,21 @@
                 </tbody>
               </table>
 
+              <!-- 成長グラフ（独立したページ /user/<id>/growth を窓としてはめ込む） -->
+              <iframe
+                id="growth-frame"
+                title="成長グラフ"
+                scrolling="no"
+                src="/user/[[id]]/growth?embed=1&card=1"
+                style="display: block; width: calc(100% + 20px); margin: 24px -10px 0; border: 0; height: 0"
+              ></iframe>
+              <script>
+                window.addEventListener("message", function (e) {
+                  var f = document.getElementById("growth-frame");
+                  if (f && e.source === f.contentWindow && e.data && e.data.growthH) f.style.height = e.data.growthH + "px";
+                });
+              </script>
+
               <h3 class="user-section-title">今シーズンのコンテスト参加履歴</h3>
 
               <div ng-show="(authData.uid == thisUsername.uid) || hasParticipatedEvents">

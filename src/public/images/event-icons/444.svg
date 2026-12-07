@@ -1,0 +1,28 @@
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="72" height="72" version="1.1" viewBox="0 0 72 72">
+  <g>
+    <g>
+      <rect x="13" y="13" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+      <rect x="25" y="13" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+      <rect x="37" y="13" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+      <rect x="49" y="13" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+    </g>
+    <g>
+      <rect x="13" y="25" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+      <rect x="25" y="25" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+      <rect x="37" y="25" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+      <rect x="49" y="25" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+    </g>
+    <g>
+      <rect x="13" y="37" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+      <rect x="25" y="37" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+      <rect x="37" y="37" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+      <rect x="49" y="37" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+    </g>
+    <g>
+      <rect x="13" y="49" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+      <rect x="25" y="49" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+      <rect x="37" y="49" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+      <rect x="49" y="49" width="10" height="10" rx="1" ry="1" fill="currentColor"/>
+    </g>
+  </g>
+</svg>

@@ -542,6 +542,18 @@ def user(id):
         firebaseapp_wca_senderid=FIREBASEAPP_WCA_SENDERID,
     )
 
+@app.route("/user/<id>/growth")
+def user_growth(id):
+    # 成長グラフ。マイページ (user.html) に iframe ではめ込む独立したページ
+    return render_template(
+        "usergrowth.html",
+        id=id,
+        contest_name=CONTEST_NAME,
+        firebaseapp_contest=FIREBASEAPP_CONTEST,
+        firebaseapp_contest_apikey=FIREBASEAPP_CONTEST_APIKEY,
+    )
+
+
 @app.route("/forgot")
 def forgot():
     return render_template(
