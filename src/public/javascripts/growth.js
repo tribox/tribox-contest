@@ -1629,7 +1629,7 @@ async function makeImage() {
   let ix = IMG_W - PAD - keys.length * ICON - (keys.length - 1) * IGAP;
   for (const k of keys) {
     const t = await fetch(`/assets/images/event-icons/${k}.svg`).then(r => r.ok ? r.text() : null).catch(() => null);
-    if (t) S.append('image').attr('href', 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t.replace(/currentColor/g, k === cur ? FOOT_INK : FOOT_OFF)))
+    if (t) S.append('image').attr('href', 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t.replace(/currentColor|#808080/gi, k === cur ? FOOT_INK : FOOT_OFF)))
       .attr('x', ix).attr('y', FOOTY - ICON / 2).attr('width', ICON).attr('height', ICON);
     ix += ICON + IGAP;
   }

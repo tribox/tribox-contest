@@ -170,19 +170,46 @@
                 </tbody>
               </table>
 
-              <!-- 成長グラフ（独立したページ /user/<id>/growth を窓としてはめ込む） -->
+              <!-- 成長グラフ（独立したページ /user/<id>/growth を窓としてはめ込む。たたむと読み込まない） -->
+              <h3 class="user-section-title">
+                成長グラフ
+                <button
+                  type="button"
+                  id="growth-toggle"
+                  aria-controls="growth-frame"
+                  style="margin-left: 8px; padding: 2px 6px; border: 0; background: transparent; font-size: 12px; font-weight: normal; color: var(--color-text); cursor: pointer; vertical-align: middle"
+                ></button>
+              </h3>
               <iframe
                 id="growth-frame"
                 title="成長グラフ"
                 scrolling="no"
-                src="/user/[[id]]/growth?embed=1&card=1"
-                style="display: block; width: calc(100% + 20px); margin: 24px -10px 0; border: 0; height: 0"
+                data-src="/user/[[id]]/growth?embed=1&card=1"
+                style="display: none; width: calc(100% + 20px); margin: 4px -10px 0; border: 0; height: 0"
               ></iframe>
               <script>
-                window.addEventListener("message", function (e) {
+                (function () {
+                  var KEY = "user-growth-open";
                   var f = document.getElementById("growth-frame");
-                  if (f && e.source === f.contentWindow && e.data && e.data.growthH) f.style.height = e.data.growthH + "px";
-                });
+                  var b = document.getElementById("growth-toggle");
+                  var open = true;
+                  try { open = localStorage.getItem(KEY) !== "0"; } catch (e) {}
+                  function apply() {
+                    if (open && !f.getAttribute("src")) f.setAttribute("src", f.getAttribute("data-src"));
+                    f.style.display = open ? "block" : "none";
+                    b.innerHTML = open ? 'たたむ <i class="fa fa-angle-up"></i>' : 'ひらく <i class="fa fa-angle-down"></i>';
+                    b.setAttribute("aria-expanded", open ? "true" : "false");
+                  }
+                  b.addEventListener("click", function () {
+                    open = !open;
+                    try { localStorage.setItem(KEY, open ? "1" : "0"); } catch (e) {}
+                    apply();
+                  });
+                  window.addEventListener("message", function (e) {
+                    if (e.source === f.contentWindow && e.data && e.data.growthH) f.style.height = e.data.growthH + "px";
+                  });
+                  apply();
+                })();
               </script>
 
               <h3 class="user-section-title">今シーズンのコンテスト参加履歴</h3>

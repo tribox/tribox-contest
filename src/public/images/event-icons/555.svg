@@ -1,39 +1,39 @@
 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="72" height="72" version="1.1" viewBox="0 0 72 72">
   <g>
     <g>
-      <rect x="12" y="12" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="22" y="12" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="32" y="12" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="42" y="12" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="52" y="12" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
+      <rect x="12" y="12" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="22" y="12" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="32" y="12" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="42" y="12" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="52" y="12" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
     </g>
     <g>
-      <rect x="12" y="22" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="22" y="22" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="32" y="22" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="42" y="22" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="52" y="22" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
+      <rect x="12" y="22" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="22" y="22" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="32" y="22" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="42" y="22" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="52" y="22" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
     </g>
     <g>
-      <rect x="12" y="32" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="22" y="32" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="32" y="32" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="42" y="32" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="52" y="32" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
+      <rect x="12" y="32" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="22" y="32" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="32" y="32" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="42" y="32" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="52" y="32" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
     </g>
     <g>
-      <rect x="12" y="42" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="22" y="42" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="32" y="42" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="42" y="42" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="52" y="42" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
+      <rect x="12" y="42" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="22" y="42" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="32" y="42" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="42" y="42" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="52" y="42" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
     </g>
     <g>
-      <rect x="12" y="52" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="22" y="52" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="32" y="52" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="42" y="52" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
-      <rect x="52" y="52" width="8" height="8" rx=".8" ry=".8" fill="currentColor"/>
+      <rect x="12" y="52" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="22" y="52" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="32" y="52" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="42" y="52" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
+      <rect x="52" y="52" width="8" height="8" rx=".8" ry=".8" fill="#808080"/>
     </g>
   </g>
 </svg>
