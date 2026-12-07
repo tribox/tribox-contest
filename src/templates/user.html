@@ -214,6 +214,20 @@
 
               <h3 class="user-section-title">今シーズンのコンテスト参加履歴</h3>
 
+              <div ng-show="(authData.uid == thisUsername.uid) || hasParticipatedEvents">
+                <div class="contestresult-picker-event">
+                  <a
+                    class="contestresult-picker-event-item"
+                    ng-repeat="(eid, e) in events"
+                    ng-if="(authData.uid == thisUsername.uid) || participatedEvents[eid]"
+                    href="#{{ eid | removeHead }}"
+                  >
+                    <span class="contestresult-picker-event-label">{{ eventShortNames[eid] || events[eid].name }}</span>
+                    <img class="contestresult-picker-event-icon" ng-src="/assets/images/icons/{{ eventIcons[eid] }}" width="24" height="24" alt="{{ events[eid].name }}" />
+                  </a>
+                </div>
+              </div>
+
               <div ng-repeat="(eid, e) in events">
                 <div
                   ng-if="(authData.uid == thisUsername.uid) || (authData.uid != thisUsername.uid && history[eid])"
