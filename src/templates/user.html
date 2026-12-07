@@ -122,7 +122,7 @@
 
               <table class="user-profile-table">
                 <tbody>
-                  <tr>
+                  <tr ng-show="thisUserData.organization">
                     <th>所属</th>
                     <td>{{ thisUserData.organization }}</td>
                   </tr>
@@ -171,15 +171,14 @@
               </table>
 
               <!-- 成長グラフ（独立したページ /user/<id>/growth を窓としてはめ込む。たたむと読み込まない） -->
-              <h3 class="user-section-title">
-                成長グラフ
+              <div style="margin-top: 32px">
                 <button
                   type="button"
                   id="growth-toggle"
                   aria-controls="growth-frame"
-                  style="margin-left: 8px; padding: 2px 6px; border: 0; background: transparent; font-size: 12px; font-weight: normal; color: var(--color-text); cursor: pointer; vertical-align: middle"
+                  style="padding: 4px 8px; margin-left: -8px; border: 0; background: transparent; font-size: 13px; color: var(--color-text); cursor: pointer"
                 ></button>
-              </h3>
+              </div>
               <iframe
                 id="growth-frame"
                 title="成長グラフ"
@@ -197,7 +196,8 @@
                   function apply() {
                     if (open && !f.getAttribute("src")) f.setAttribute("src", f.getAttribute("data-src"));
                     f.style.display = open ? "block" : "none";
-                    b.innerHTML = open ? 'たたむ <i class="fa fa-angle-up"></i>' : 'ひらく <i class="fa fa-angle-down"></i>';
+                    b.innerHTML = '<i class="fa fa-line-chart" aria-hidden="true"></i> ' + (open ? "たたむ" : "ひらく");
+                    b.setAttribute("aria-label", open ? "成長グラフをたたむ" : "成長グラフをひらく");
                     b.setAttribute("aria-expanded", open ? "true" : "false");
                   }
                   b.addEventListener("click", function () {
@@ -213,21 +213,6 @@
               </script>
 
               <h3 class="user-section-title">今シーズンのコンテスト参加履歴</h3>
-
-              <div ng-show="(authData.uid == thisUsername.uid) || hasParticipatedEvents">
-                <h4 class="user-subtitle">競技一覧</h4>
-                <div class="contestresult-picker-event">
-                  <a
-                    class="contestresult-picker-event-item"
-                    ng-repeat="(eid, e) in events"
-                    ng-if="(authData.uid == thisUsername.uid) || participatedEvents[eid]"
-                    href="#{{ eid | removeHead }}"
-                  >
-                    <span class="contestresult-picker-event-label">{{ eventShortNames[eid] || events[eid].name }}</span>
-                    <img class="contestresult-picker-event-icon" ng-src="/assets/images/icons/{{ eventIcons[eid] }}" width="24" height="24" alt="{{ events[eid].name }}" />
-                  </a>
-                </div>
-              </div>
 
               <div ng-repeat="(eid, e) in events">
                 <div
