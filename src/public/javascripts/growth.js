@@ -24,8 +24,8 @@ if (qs.get('tabs') === '0') document.body.classList.add('notabs');
 const goEvent = k => { try { localStorage.setItem(LAST_EV_KEY, k); sessionStorage.setItem('growth-minh', String(document.querySelector('.card').offsetHeight)); } catch (e) {}
   const u = new URL(location.href); u.searchParams.set('event', k); location.replace(u); };
 const drawEvTabs = list => { const box = document.getElementById('evTabs'); if (!box) return;
-  box.innerHTML = list.length > 1 ? list.map(t => `<button type="button" class="${'e' + t.k === EID ? 'on' : ''}" data-k="${t.k}" title="${t.name}" aria-label="${t.name}"><span class="ev-svg" style="--ic:url(/assets/images/event-icons/${t.k}.svg)"></span></button>`).join('') : '';
-  box.querySelectorAll('button').forEach(b => b.onclick = () => { if ('e' + b.dataset.k !== EID) goEvent(b.dataset.k); }); };
+  box.innerHTML = list.length > 1 ? list.map(t => `<button type="button" class="${'e' + t.k === EID ? 'on' : t.none ? 'none' : ''}" data-k="${t.k}" title="${t.name}${t.none ? '（参加なし）' : ''}" aria-label="${t.name}${t.none ? '（参加なし）' : ''}"${t.none ? ' aria-disabled="true"' : ''}><span class="ev-svg" style="--ic:url(/assets/images/event-icons/${t.k}.svg)"></span></button>`).join('') : '';
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { if ('e' + b.dataset.k !== EID && !b.classList.contains('none')) goEvent(b.dataset.k); }); };
 // 読み込みを待たずに、前のページで覚えた種目の並びと高さをすぐ出す
 try { const mh = sessionStorage.getItem('growth-minh'); if (mh) { document.querySelector('.card').style.minHeight = mh + 'px'; sessionStorage.removeItem('growth-minh'); }
   const tl = JSON.parse(sessionStorage.getItem(TABS_KEY) || 'null'); if (tl) { drawEvTabs(tl); const me = tl.find(t => 'e' + t.k === EID); if (me) { document.getElementById('who').textContent = USER; document.getElementById('evname').textContent = '#' + me.name; } } } catch (e) {}
@@ -206,7 +206,9 @@ async function load() {
     const order = ['333', '222', '444', '555', '666', '777', '333bf', '333fm', '333oh', 'clock', 'minx', 'pyram', 'skewb', 'sq1', '444bf', '555bf', '333mbf', 'fto'];
     const ks = Object.keys(cnt).map(e => e.slice(1)), pos = k => { const i = order.indexOf(k); return i < 0 ? 99 : i; };
     ks.sort((a, b) => pos(a) - pos(b) || a.localeCompare(b));
-    const list = ks.map(k => ({ k, name: evLabel('e' + k, EVENTS['e' + k].name) }));
+    // 種目の列には、いまある種目を全部いつも同じ順に並べる。一度も参加していない種目は薄くして押せなくする
+    const allKs = Object.keys(EVENTS).map(e => e.slice(1)).sort((a, b) => pos(a) - pos(b) || a.localeCompare(b));
+    const list = allKs.map(k => ({ k, name: evLabel('e' + k, EVENTS['e' + k].name), none: !cnt['e' + k] }));
     drawEvTabs(list); try { sessionStorage.setItem(TABS_KEY, JSON.stringify(list)); } catch (e) {}
     { const nowT = Date.now(), pre = (qs.get('pre') || '').split(',').filter(k => cnt['e' + k]);
       PRE_LIST = qs.get('pre') != null ? pre : ks.filter(k => 'e' + k !== EID).sort((a, b) => cnt['e' + b] - cnt['e' + a]).slice(0, 3);

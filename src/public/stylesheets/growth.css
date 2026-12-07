@@ -18,12 +18,13 @@
   @media (max-width: 520px) { body.embed.keepcard { padding: 6px 4px 22px; } body.embed.keepcard .card { padding: 16px 14px 14px; } }
   body.static .controls, body.static .gear-wrap, body.static .save-row { display: none !important; } body.static #chart { pointer-events: none; } body.static .lens-part, body.static .brush-wrap { display: none; }
   /* 種目の切り替え（2026-12-07）：カードのいちばん上に、参加したことのある種目のアイコンだけを WCA の順に並べる。種目名はすぐ下の「#3x3x3」が担当 */
-  .ev-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: -4px -6px 8px; min-height: 28px; }   /* トップページの FAV のタブと同じ細さ（高さ28px・アイコン16px） */
+  .ev-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin: -4px -6px 10px; min-height: 34px; }   /* 全種目をいつも同じ順に並べる（位置で見分けられるように）。アイコン 24px */
   .ev-tabs:empty { display: none; }
-  .ev-tabs button { border: 0; background: transparent; padding: 6px 7px; border-radius: 7px; cursor: pointer; line-height: 0; color: var(--color-text-muted); }
+  .ev-tabs button { border: 0; background: transparent; padding: 5px; border-radius: 7px; cursor: pointer; line-height: 0; color: var(--color-text-muted); }
   .ev-tabs button:hover { color: var(--color-text); }
   .ev-tabs button.on { background: var(--color-surface-muted); color: var(--color-text-strong); cursor: default; }
-  .ev-tabs .ev-svg { display: block; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+  .ev-tabs .ev-svg { display: block; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+  .ev-tabs button.none, .ev-tabs button.none:hover { color: var(--color-text-muted); opacity: .3; cursor: default; }   /* 一度も参加していない種目：さらに薄く、押せない */
   body.static .ev-tabs, body.notabs .ev-tabs { display: none; }
   .head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
   .head > .spacer { flex: 1; }
