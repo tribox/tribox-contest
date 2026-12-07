@@ -19,7 +19,14 @@
 <body>
 <script>if (new URLSearchParams(location.search).get('static') === '1') document.body.classList.add('static');
 if (new URLSearchParams(location.search).get('embed') === '1') { document.body.classList.add('embed'); if (new URLSearchParams(location.search).get('card') === '1') document.body.classList.add('keepcard'); document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';   // 埋め込みの中ではスクロールさせない（高さは親が合わせる）
-  new ResizeObserver(() => parent.postMessage({ growthH: document.documentElement.scrollHeight }, '*')).observe(document.body); }   // 親のページに高さを知らせる</script>
+  // 親のページに高さを知らせる。中身の下端（開いているメニューがカードより下に出ていればその下端）＋下の余白。
+  // ページ全体の高さ（scrollHeight）は窓の高さより小さくならないので使わない（中身が縮んでも窓が縮まず、下に空きができる）
+  const reportH = () => { const w = document.querySelector('.wrap'); if (!w) return;
+    let bot = w.getBoundingClientRect().bottom + scrollY;
+    document.querySelectorAll('.pop:not(.hide)').forEach(p => { bot = Math.max(bot, p.getBoundingClientRect().bottom + scrollY + 8); });
+    parent.postMessage({ growthH: Math.ceil(bot + parseFloat(getComputedStyle(document.body).paddingBottom)) }, '*'); };
+  new ResizeObserver(reportH).observe(document.body);
+  document.addEventListener('DOMContentLoaded', () => { new MutationObserver(reportH).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] }); reportH(); }); }</script>
 <div class="wrap">
   <div class="card">
     <div class="ev-tabs" id="evTabs"></div>
