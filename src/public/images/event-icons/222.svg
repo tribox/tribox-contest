@@ -1,0 +1,12 @@
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="72" height="72" version="1.1" viewBox="0 0 72 72">
+  <g>
+    <g>
+      <rect x="13" y="13" width="22" height="22" rx="1.5" ry="1.5" fill="#808080"/>
+      <rect x="37" y="13" width="22" height="22" rx="1.5" ry="1.5" fill="#808080"/>
+    </g>
+    <g>
+      <rect x="13" y="37" width="22" height="22" rx="1.5" ry="1.5" fill="#808080"/>
+      <rect x="37" y="37" width="22" height="22" rx="1.5" ry="1.5" fill="#808080"/>
+    </g>
+  </g>
+</svg>

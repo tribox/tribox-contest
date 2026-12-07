@@ -13,13 +13,12 @@
       e333oh: "3\u00d73\u00d73 片手", eminx: "Megaminx", epyram: "Pyraminx",
       eskewb: "Skewb", esq1: "SQ-1", eclock: "Clock"
     };
-    var eventIcons = {
-      e333: "event_3x3.png", e222: "event_2x2.png", e444: "event_4x4.png",
-      e555: "event_5x5.png", e666: "event_6x6.png", e777: "event_7x7.png",
-      e333bf: "event_bld.png", e333fm: "event_fmc.png", e333oh: "event_oh.png",
-      eminx: "event_megaminx.png", epyram: "event_pyraminx.png",
-      eskewb: "event_skewb.png", esq1: "event_sq1.png", eclock: "event_clock.png"
-    };
+    // 種目アイコン（SVG）。images/icons/ からの相対の場所
+    var eventIcons = {};
+    ["333", "222", "444", "555", "666", "777", "333bf", "333fm", "333oh", "minx", "pyram",
+     "skewb", "sq1", "clock", "444bf", "555bf", "333mbf", "fto"].forEach(function (k) {
+      eventIcons["e" + k] = "../event-icons/" + k + ".svg";
+    });
 
     window.ContestPicker = {
       eventShortNames: eventShortNames,
