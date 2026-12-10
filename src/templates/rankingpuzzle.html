@@ -117,7 +117,7 @@ page_url = contest_url + "ranking/" + sid + "/puzzle" %]
                         <a
                           class="contestresult-puzzle-name"
                           ng-if="p.productId != -1"
-                          href="https://store.tribox.com/products/detail.php?product_id={{ p.productId }}"
+                          ng-href="{{ p.productId | puzzleUrl }}"
                           target="_blank"
                         >{{ p.productName }}</a>
                         <span class="contestresult-puzzle-name contestresult-puzzle-name-other" ng-if="p.productId == -1">その他</span>
@@ -243,11 +243,15 @@ page_url = contest_url + "ranking/" + sid + "/puzzle" %]
                                             if (
                                               results[cid][eid][uid].puzzle &&
                                               results[cid][eid][uid].puzzle
-                                                .type == "database"
+                                                .type == "database" &&
+                                              TriboxContest.puzzleId(
+                                                results[cid][eid][uid].puzzle.product
+                                              ) != -1
                                             ) {
-                                              var productId =
-                                                results[cid][eid][uid].puzzle
-                                                  .product;
+                                              // まとめた先の代表の商品IDで数える
+                                              var productId = TriboxContest.puzzleId(
+                                                results[cid][eid][uid].puzzle.product
+                                              );
                                               if (
                                                 !(productId in usedPuzzles[eid])
                                               ) {
@@ -281,13 +285,9 @@ page_url = contest_url + "ranking/" + sid + "/puzzle" %]
                                         var productIcon = "";
                                         if (0 < productId) {
                                           productName =
-                                            TriboxContest.shortenProductName(
-                                              TriboxContest.Products[productId]
-                                            );
+                                            TriboxContest.puzzleName(productId);
                                           productIcon =
-                                            TriboxContest.productBrandIcon(
-                                              TriboxContest.Products[productId]
-                                            );
+                                            TriboxContest.puzzleIcon(productId);
                                         }
                                         usedPuzzlesSorted[eid].push({
                                           productId: productId,

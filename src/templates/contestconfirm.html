@@ -297,7 +297,7 @@ contest_url + '/contest/' + 'cid' + "/" + "eid" + "/confirm" %]
       fetch_results_all=False)]]
 
       [% if puzzle_select %]
-      <script src="[[ url_for('static', filename='javascripts/puzzle-catalog.js') ]]"></script>
+      <script type="text/javascript" src="[[ url_for('products_js') ]]"></script>
       <script src="[[ url_for('static', filename='javascripts/puzzle-picker.js') ]]"></script>
       [% endif %]
       <script>

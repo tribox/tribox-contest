@@ -845,36 +845,45 @@ def demo_timer():
 ########################################
 # Dynamic JavaScripts
 ########################################
+# 使用キューブの一覧 (tribox SELECT の商品から毎日作られるファイル)
+# 読めないときは同梱の控え (public/data/puzzles.json) を使う
+PUZZLES_URL = os.environ.get(
+    "PUZZLES_URL",
+    default="https://wm-id-452476801115.asia-northeast1.run.app/id/contest/puzzles.json",
+)
+PUZZLES_CACHE_SECONDS = 600
+_puzzles_cache = {"at": 0.0, "body": None}
+
+def load_puzzles_json() -> str:
+    """使用キューブの一覧を JSON の文字列で返す (10分は取り直さない)"""
+    now = time.time()
+    if _puzzles_cache["body"] is not None and now - _puzzles_cache["at"] < PUZZLES_CACHE_SECONDS:
+        return _puzzles_cache["body"]
+    body = None
+    try:
+        with urllib.request.urlopen(PUZZLES_URL, timeout=4) as res:
+            text = res.read().decode("utf-8")
+        data = json.loads(text)
+        if isinstance(data.get("options"), list) and isinstance(data.get("old"), dict):
+            body = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:
+        app.logger.warning("puzzles.json を読めませんでした: %s", e)
+    if body is None:
+        # 前に読めたものがあればそれを、なければ同梱の控えを使う
+        body = _puzzles_cache["body"]
+    if body is None:
+        with open(os.path.join(app.root_path, "public", "data", "puzzles.json"), encoding="utf-8") as f:
+            body = json.dumps(json.load(f), ensure_ascii=False, separators=(",", ":"))
+    _puzzles_cache["at"] = now
+    _puzzles_cache["body"] = body
+    return body
+
 @app.route("/js/products.js")
 def products_js():
-    # ローカル開発などで Store DB に接続できない場合は、静的ファイルにフォールバックする。
-    # src/javascripts/products.js を配置しておくとそれを配信する (gitignore 対象)。
-    if not os.environ.get("MYSQL_STORE_HOST"):
-        return send_from_directory(
-            os.path.join(app.root_path, "javascripts"), "products.js"
-        )
-
-    # Store DB から商品情報を取得
-    # TODO: これはとりあえずの実装なのでDBへのコネクションはコネクションプールを使うなどしたい
-    with get_store_db_connection() as conn:
-        with conn.cursor() as cursor:
-            cursor.execute(
-                "SELECT `product_id`, `name`" \
-                " FROM `dtb_products`" \
-                " WHERE `del_flg` != 1" \
-                " ORDER BY `product_id` ASC"
-            )
-            products = cursor.fetchall()
-
-    # 動的javascriptのテンプレート読み込み
-    rendered_js = render_template("javascripts/products.js", products=products)
-
-    # Content-Typeを "application/javascript" としてレスポンス作成＆返却
-    # Cache-Controlヘッダ: 1時間のキャッシュを許可
-    response = make_response(rendered_js)
+    # 使用キューブの一覧をページに埋め込む。読み方は public/javascripts/puzzle-catalog.js
+    response = make_response("window.TriboxContestPuzzleFile = " + load_puzzles_json() + ";\n")
     response.headers["Content-Type"] = "application/javascript; charset=utf-8"
-    response.headers["Cache-Control"] = "public, max-age=3600"
-
+    response.headers["Cache-Control"] = "public, max-age=600"
     return response
 
 

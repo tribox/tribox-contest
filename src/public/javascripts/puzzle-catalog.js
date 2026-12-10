@@ -1,6 +1,9 @@
 // 使用キューブの一覧
-// tribox SELECT の商品から毎日作られるファイルを読む。読めないときは、同梱の控え (public/data/puzzles.json) を使う。
+// tribox SELECT の商品から毎日作られるファイルを読む。
+// ページに /js/products.js が入っていれば、そこに埋め込まれた一覧 (window.TriboxContestPuzzleFile) を使う。
+// なければ自分で取りに行き、読めないときは同梱の控え (public/data/puzzles.json) を使う。
 //   TriboxContest.Puzzles.load()  -> Promise<catalog>
+//   TriboxContest.Puzzles.get()   -> catalog | null   (埋め込まれた一覧があるときだけ。すぐ返る)
 //   catalog.options               … 選択肢 (PuzzlePicker に渡す形)
 //   catalog.find(product)         … 記録の puzzle.product (旧ストアの商品番号でも SELECT の商品IDでもよい) から選択肢を返す。
 //                                    見つからない、または「その他・不明」に読み替えるものは null
@@ -13,6 +16,7 @@ window.TriboxContest = window.TriboxContest || {};
   var SOURCE = 'https://wm-id-452476801115.asia-northeast1.run.app/id/contest/puzzles.json';
   var FALLBACK = '/assets/data/puzzles.json';
   var TIMEOUT = 4000;
+  var STORE = 'https://select.tribox.com';
   var OLD_ID_MAX = 999999999;   // これ以下は旧ストアの商品番号 (SELECT の商品IDは14桁)
 
   var EVENT_TYPE = { '333': '333', '333oh': '333', '333bf': '333', '333fm': '333', '333mbf': '333', '333ft': '333',
@@ -39,7 +43,8 @@ window.TriboxContest = window.TriboxContest || {};
   function prepare(file, source) {
     var byId = {};
     var all = file.options.map(function (o) {
-      var x = { key: o.n, id: o.id, ids: o.ids, name: o.n, short: o.s, vendor: o.v, logo: logoOf(o.v), added: o.a,
+      var x = { key: o.n, id: o.id, ids: o.ids, name: o.n, short: o.s, vendor: o.v, icon: VENDOR_ICONS[o.v] || '', logo: logoOf(o.v), added: o.a,
+        url: o.h ? STORE + '/products/' + o.h : STORE + '/search?q=' + encodeURIComponent(o.n),
         year: Number(String(o.a || '').slice(0, 4)) || 0, ev: o.e, selectable: !!(o.f & 1), smart: !!(o.f & 2), clear: !!(o.f & 4) };
       o.ids.forEach(function (id) { byId[id] = x; });
       return x;
@@ -58,9 +63,15 @@ window.TriboxContest = window.TriboxContest || {};
     };
   }
 
-  var promise = null;
+  var promise = null, embedded = null;
+  var get = function () {
+    if (!embedded && window.TriboxContestPuzzleFile) embedded = prepare(window.TriboxContestPuzzleFile, 'embedded');
+    return embedded;
+  };
   window.TriboxContest.Puzzles = {
+    get: get,
     load: function () {
+      if (get()) return Promise.resolve(embedded);
       if (!promise) {
         promise = getJson(SOURCE, TIMEOUT).then(function (f) { return prepare(f, 'live'); })
           .catch(function () { return getJson(FALLBACK).then(function (f) { return prepare(f, 'bundled'); }); });
@@ -69,4 +80,11 @@ window.TriboxContest = window.TriboxContest || {};
     },
     prepare: prepare
   };
+
+  // 記録の puzzle.product から表示に使うものを返す (一覧が読めていないとき、読み替え先がないときは「なし」)
+  var find = function (product) { var c = get(); return c ? c.find(product) : null; };
+  window.TriboxContest.puzzleId = function (product) { var o = find(product); return o ? o.id : -1; };       // まとめた先の代表の商品ID
+  window.TriboxContest.puzzleName = function (product) { var o = find(product); return o ? o.short : ''; };  // 表示名
+  window.TriboxContest.puzzleIcon = function (product) { var o = find(product); return o ? o.icon : ''; };   // ロゴ (images/brand_logo/<名前>.png)
+  window.TriboxContest.puzzleUrl = function (product) { var o = find(product); return o ? o.url : ''; };     // tribox SELECT の商品ページ
 })();

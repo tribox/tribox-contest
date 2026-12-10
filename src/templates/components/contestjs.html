@@ -411,17 +411,18 @@ fetch_results_all=False) -%]
                                       $scope.resultsAll['e[[ eid ]]'].push($scope.resultsData['e[[ eid ]]'][uid]);
 
                                       // パズル集計用
-                                      if (results.puzzle.type == 'database') {
+                                      // 旧ストアの商品番号も SELECT の商品IDも、まとめた先の代表の商品IDで数える (読み替え先がないものは数えない)
+                                      if (results.puzzle.type == 'database' && TriboxContest.puzzleId(results.puzzle.product) != -1) {
                                           // 対象: 参加者全員
-                                          var productId = results.puzzle.product;
+                                          var productId = TriboxContest.puzzleId(results.puzzle.product);
                                           if (_resultsPuzzlesAllObj[productId]) {
                                               (_resultsPuzzlesAllObj[productId].count)++;
                                           } else {
                                               var productName = '';
                                               var productIcon = '';
                                               if (0 < productId) {
-                                                  productName = TriboxContest.shortenProductName(TriboxContest.Products[productId]);
-                                                  productIcon = TriboxContest.productBrandIcon(TriboxContest.Products[productId]);
+                                                  productName = TriboxContest.puzzleName(productId);
+                                                  productIcon = TriboxContest.puzzleIcon(productId);
                                               }
                                               _resultsPuzzlesAllObj[productId] = {
                                                   'productId': productId,
@@ -440,8 +441,8 @@ fetch_results_all=False) -%]
                                                   var productName = '';
                                                   var productIcon = '';
                                                   if (0 < productId) {
-                                                      productName = TriboxContest.shortenProductName(TriboxContest.Products[productId]);
-                                                      productIcon = TriboxContest.productBrandIcon(TriboxContest.Products[productId]);
+                                                      productName = TriboxContest.puzzleName(productId);
+                                                      productIcon = TriboxContest.puzzleIcon(productId);
                                                   }
                                                   _resultsPuzzlesObj[productId] = {
                                                       'productId': productId,
