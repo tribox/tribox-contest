@@ -333,11 +333,23 @@ def get_confirm_puzzles(eid):
             brand_rows = cursor.fetchall()
     return build_confirm_puzzles(cube_rows, brand_rows, eid)
 
+# この節から、使用キューブを tribox SELECT の商品から選ぶ (それより前の節は Store DB の選択肢のまま)
+PUZZLE_SELECT_FROM = int(os.environ.get("PUZZLE_SELECT_FROM", default="2027101"))
+
+def uses_puzzle_select(cid):
+    """その節の使用キューブを tribox SELECT の商品から選ぶかどうか"""
+    return cid.isdigit() and int(cid) >= PUZZLE_SELECT_FROM
+
 @app.route("/contest/<cid>/<eid>/confirm")
 def contestconfirm(cid, eid):
-    brands_puzzles, puzzle_brands = get_confirm_puzzles(eid)
+    puzzle_select = uses_puzzle_select(cid)
+    if puzzle_select:
+        brands_puzzles, puzzle_brands = {}, []
+    else:
+        brands_puzzles, puzzle_brands = get_confirm_puzzles(eid)
     return render_template(
         "contestconfirm.html",
+        puzzle_select=puzzle_select,
         brandsPuzzles=brands_puzzles,
         puzzleBrands=puzzle_brands,
         cid=cid,
