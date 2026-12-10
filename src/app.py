@@ -814,9 +814,14 @@ def setting_unverify():
 ########################################
 @app.route("/demo/timer")
 def demo_timer():
+    # ?event=333oh のように種目を指定できる (既定は 3x3x3)
+    demo_eid = request.args.get("event", "333")
+    if not re.fullmatch(r"[0-9a-z]{3,8}", demo_eid) or demo_eid == "333fm":
+        demo_eid = "333"
     return render_template(
         "contesttimerdemo.html",
         id=id,
+        demo_eid=demo_eid,
         contest_description=CONTEST_DESCRIPTION,
         contest_name=CONTEST_NAME,
         contest_url=CONTEST_URL,

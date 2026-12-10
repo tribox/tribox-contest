@@ -1,13 +1,18 @@
-[% macro print(eid='') -%]
+[% macro print(eid='', demo=False) -%]
 [% if eid == 'demo' %]
   <p id="event-info" class="margin-bottom-0">Demo Timer</p>
-[% else %]
-  [% if eid != '' %]
-    <p id="event-info" class="margin-bottom-0">{{ events['e[[ eid ]]'].name }}</p>
-  [% endif %]
+[% elif eid != '' %]
+<div class="event-header">
+  <span class="cubing-icon event-[[ eid ]] event-header-icon"></span>
+  <div class="event-header-body">
+    [% if demo %]<p class="event-header-demo margin-bottom-0">Demo Timer</p>[% endif %]
+    <p id="event-info" class="margin-bottom-0">{{ events['e[[ eid ]]'].name }}<span
+      class="event-format" ng-show="events['e[[ eid ]]'].method"
+      ng-class="'event-format-' + events['e[[ eid ]]'].method + (events['e[[ eid ]]'].method == 'best' ? events['e[[ eid ]]'].attempts : '')"
+      >{{ {'average':'Avg.','mean':'Mean','best':'Best'}[events['e[[ eid ]]'].method] + ' of ' + events['e[[ eid ]]'].attempts }}</span></p>
 [% endif %]
 
-<p id="auth-info" class="margin-bottom-30 hide" ng-show="isLoggingin">
+<p id="auth-info" class="[% if eid != '' and eid != 'demo' %]margin-bottom-0[% else %]margin-bottom-30[% endif %] hide" ng-show="isLoggingin">
   {{ userData.displayname }}<span ng-show="userData.organization"
     >, {{ userData.organization }}</span
   >
@@ -19,5 +24,9 @@
     >してください。
   </span>
 </p>
+[% if eid != '' and eid != 'demo' %]
+  </div>
+</div>
+[% endif %]
 
 [%- endmacro %]
