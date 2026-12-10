@@ -93,13 +93,15 @@ const SEL_LOGO = { GANCUBE: '240GANCUBE.png', CubingClassroom: '240CubingClassro
   "Meffert's": '240Mefferts.png', "Calvin's": '240Calvins.png', ESCube: '240ESCube.png', mf8: '240mf8.png', 'V-CUBE': '240V-CUBE.png',
   'Z-CUBE': '240Z-CUBE.png', Cube4You: '240Cube4You.png', ZEPUZZLES: '240ZEPUZZLES.png', VinCube: '240VinCube.png', Lefun: '240Lefun.png',
   GiiKER: '240GiiKER.png', Eastsheen: '240Eastsheen.png', Ayi: '240Ayi.png', VeryPuzzle: '240VeryPuzzle.png', SpeedStacks: '240SpeedStacks.png',
-  tribox: '240tribox.png', TORIBO: '240tribox.png' };
+  tribox: '240tribox.png', TORIBO: '240tribox.png', FangShi: '240Fanshi.png', CycloneBoys: '240CycloneBoys.png' };
 // 特別な変換リスト：パーツやセット商品など、選択肢として不適切な商品を対応するパズル本体へ（EC-CUBE の商品番号 → 本体の商品番号）。見本では空
 const CUBE_CONV = {};
 let PRODUCTS_P = null;
 const loadProducts = () => PRODUCTS_P || (PRODUCTS_P = new Promise(res => {
   if (window.TriboxContest && TriboxContest.Products && TriboxContest.Products.length) return res();
-  const sc = document.createElement('script'); sc.src = '/js/products.js'; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); }));
+  const add = (src, done) => { const sc = document.createElement('script'); sc.src = src; sc.onload = done; sc.onerror = done; document.head.appendChild(sc); };
+  // /js/products.js が使用キューブの一覧（tribox SELECT の商品）を埋め込む形なら、その読み方（puzzle-catalog.js）も読む
+  add('/js/products.js', () => { if (window.TriboxContestPuzzleFile && !(window.TriboxContest && TriboxContest.Puzzles)) add('/assets/javascripts/puzzle-catalog.js', res); else res(); }); }));
 const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function shortenName(name) {   // コンテストの basejs の shortenProductName と同じ
   if (!name) return name; const TC = window.TriboxContest || {};
@@ -116,6 +118,10 @@ function brandIcon(name) {   // コンテストの basejs の productBrandIcon �
 }
 function cubeOf(pz) {
   if (!pz) return null;
+  const catalog = window.TriboxContest && TriboxContest.Puzzles && TriboxContest.Puzzles.get && TriboxContest.Puzzles.get();
+  if (pz.type === 'database' && catalog) {   // 使用キューブの一覧があれば、それで読み替える（旧ストアの商品番号も SELECT の商品IDも。色ちがいなどは1つにまとまる）
+    const o = catalog.find(pz.product);
+    return o ? { key: 'p' + o.id, name: o.short, logo: SEL_LOGO[o.icon] || null } : { key: 'other', name: 'その他・不明', logo: null }; }
   if (pz.type === 'database') { const pid = CUBE_CONV[pz.product] || pz.product, raw = ((window.TriboxContest || {}).Products || [])[pid];
     if (!raw) return { key: 'p' + pid, name: '商品 ' + pid, logo: null };
     return { key: 'p' + pid, name: shortenName(raw), logo: SEL_LOGO[brandIcon(raw)] || null }; }
