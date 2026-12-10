@@ -1,0 +1,81 @@
+/* 種目アイコンを自家製の SVG に（cubing-icons の字体と、images/icons/event_*.png の置き換え）。
+   SVG は 72x72 の枠の中に、どの種目もキューブが同じ大きさ（3x3x3 で幅 46）で入っている。
+   いままでのアイコン（キューブが枠の 88%）と見た目の大きさをそろえるため、置き場所の箱（1em、24px）は変えずに、
+   絵だけ 1.38 倍で描く（目隠しや片手の絵は箱から少しはみ出す） */
+
+/* 字体のアイコン：<span class="cubing-icon event-333"> */
+.cubing-icon.event-222,
+.cubing-icon.event-333,
+.cubing-icon.event-333bf,
+.cubing-icon.event-333fm,
+.cubing-icon.event-333mbf,
+.cubing-icon.event-333oh,
+.cubing-icon.event-444,
+.cubing-icon.event-444bf,
+.cubing-icon.event-555,
+.cubing-icon.event-555bf,
+.cubing-icon.event-666,
+.cubing-icon.event-777,
+.cubing-icon.event-clock,
+.cubing-icon.event-fto,
+.cubing-icon.event-minx,
+.cubing-icon.event-pyram,
+.cubing-icon.event-skewb,
+.cubing-icon.event-sq1 {
+  position: relative;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -15%;
+}
+.cubing-icon.event-222:before,
+.cubing-icon.event-333:before,
+.cubing-icon.event-333bf:before,
+.cubing-icon.event-333fm:before,
+.cubing-icon.event-333mbf:before,
+.cubing-icon.event-333oh:before,
+.cubing-icon.event-444:before,
+.cubing-icon.event-444bf:before,
+.cubing-icon.event-555:before,
+.cubing-icon.event-555bf:before,
+.cubing-icon.event-666:before,
+.cubing-icon.event-777:before,
+.cubing-icon.event-clock:before,
+.cubing-icon.event-fto:before,
+.cubing-icon.event-minx:before,
+.cubing-icon.event-pyram:before,
+.cubing-icon.event-skewb:before,
+.cubing-icon.event-sq1:before {
+  content: "";
+  position: absolute;
+  top: -0.19em;
+  right: -0.19em;
+  bottom: -0.19em;
+  left: -0.19em;
+  background-color: currentColor;
+  -webkit-mask: var(--event-icon) center / contain no-repeat;
+  mask: var(--event-icon) center / contain no-repeat;
+}
+.cubing-icon.event-222 { --event-icon: url("../images/event-icons/222.svg"); }
+.cubing-icon.event-333 { --event-icon: url("../images/event-icons/333.svg"); }
+.cubing-icon.event-333bf { --event-icon: url("../images/event-icons/333bf.svg"); }
+.cubing-icon.event-333fm { --event-icon: url("../images/event-icons/333fm.svg"); }
+.cubing-icon.event-333mbf { --event-icon: url("../images/event-icons/333mbf.svg"); }
+.cubing-icon.event-333oh { --event-icon: url("../images/event-icons/333oh.svg"); }
+.cubing-icon.event-444 { --event-icon: url("../images/event-icons/444.svg"); }
+.cubing-icon.event-444bf { --event-icon: url("../images/event-icons/444bf.svg"); }
+.cubing-icon.event-555 { --event-icon: url("../images/event-icons/555.svg"); }
+.cubing-icon.event-555bf { --event-icon: url("../images/event-icons/555bf.svg"); }
+.cubing-icon.event-666 { --event-icon: url("../images/event-icons/666.svg"); }
+.cubing-icon.event-777 { --event-icon: url("../images/event-icons/777.svg"); }
+.cubing-icon.event-clock { --event-icon: url("../images/event-icons/clock.svg"); }
+.cubing-icon.event-fto { --event-icon: url("../images/event-icons/fto.svg"); }
+.cubing-icon.event-minx { --event-icon: url("../images/event-icons/minx.svg"); }
+.cubing-icon.event-pyram { --event-icon: url("../images/event-icons/pyram.svg"); }
+.cubing-icon.event-skewb { --event-icon: url("../images/event-icons/skewb.svg"); }
+.cubing-icon.event-sq1 { --event-icon: url("../images/event-icons/sq1.svg"); }
+
+/* 画像のアイコン：<img class="contestresult-picker-event-icon"> など（24x24 の箱はそのまま） */
+img[src*="event-icons/"] {
+  transform: scale(1.38);
+}
