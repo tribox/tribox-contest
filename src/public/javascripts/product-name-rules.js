@@ -35,6 +35,7 @@ TriboxContest.ProductNameBrands = [
   'QiYi',
   'YuXin',
   'Maru',
+  'MFG',
   'esc',
   'YJ'
 ];
@@ -80,6 +81,7 @@ TriboxContest.BrandIcons = [
   { icon: 'ZEPUZZLES', scale: 2, match: ['ZEPUZZLES'] },
 
   { icon: 'CubingClassroom', scale: 3, match: ['Cubing Classroom'] },
+  { icon: 'MFG', scale: 3, match: ['MFG'] },
   { icon: 'XMD', scale: 3, match: ['X-Man Design', 'XMD'] },
 
   { icon: 'CubersHome', scale: 4, match: ["Cuber's Home"] },

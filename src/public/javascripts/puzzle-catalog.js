@@ -31,7 +31,7 @@ window.TriboxContest = window.TriboxContest || {};
     'Z-CUBE': 'Z-CUBE', 'Eastsheen': 'Eastsheen', 'GiiKER': 'GiiKER', 'Cube4You': 'Cube4You', 'LanLan': 'LanLan',
     "Calvin's": "Calvin's", 'Lefun': 'Lefun', 'CubeTwist': 'CubeTwist', 'ZEPUZZLES': 'ZEPUZZLES', 'V-CUBE': 'V-CUBE',
     'tribox': 'tribox', 'TORIBO': 'TORIBO', 'Ayi': 'Ayi', "Oliver's Stickers": "Oliver's-Stickers", 'Puzzle Master': 'Puzzle-Master',
-    'Speed Stacks': 'SpeedStacks', 'VeryPuzzle': 'VeryPuzzle', 'FangShi': 'FangShi', 'Cyclone Boys': 'CycloneBoys', 'Other Brands': 'Other' };
+    'Speed Stacks': 'SpeedStacks', 'VeryPuzzle': 'VeryPuzzle', 'FangShi': 'FangShi', 'Cyclone Boys': 'CycloneBoys', 'MFG': 'MFG', 'Other Brands': 'Other' };
   var logoOf = function (vendor) { return VENDOR_ICONS[vendor] ? '/assets/images/brand_logo/' + encodeURIComponent(VENDOR_ICONS[vendor]) + '.png' : ''; };
 
   function getJson(url, timeout) {
