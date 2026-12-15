@@ -334,7 +334,8 @@ def get_confirm_puzzles(eid):
     return build_confirm_puzzles(cube_rows, brand_rows, eid)
 
 # この節から、使用キューブを tribox SELECT の商品から選ぶ (それより前の節は Store DB の選択肢のまま)
-PUZZLE_SELECT_FROM = int(os.environ.get("PUZZLE_SELECT_FROM", default="2027101"))
+# 既定はすべての節。新しい確認画面に問題があったときは、未来の節の番号を入れると前の選び方に戻せる
+PUZZLE_SELECT_FROM = int(os.environ.get("PUZZLE_SELECT_FROM", default="0"))
 
 def uses_puzzle_select(cid):
     """その節の使用キューブを tribox SELECT の商品から選ぶかどうか"""
