@@ -166,7 +166,8 @@
     // Puzzle を整形する
     TriboxContest.formatPuzzle = function(results) {
         if (results.puzzle.type == 'database') {
-            return TriboxContest.shortenProductName(TriboxContest.Products[results.puzzle.product]);
+            // 旧ストアの商品番号も SELECT の商品IDも、使用キューブの一覧で読み替える (読み替え先がなければ その他・不明)
+            return TriboxContest.puzzleName(results.puzzle.product) || 'その他・不明';
         } else if (results.puzzle.type == 'nodatabase') {
             return results.puzzle.input;
         } else {
@@ -174,10 +175,10 @@
         }
     };
 
-    // Puzzle のブランドロゴを決める (省略前の商品名から特定する)
+    // Puzzle のブランドロゴを決める (商品は tribox SELECT のメーカーから、手入力は名前から特定する)
     TriboxContest.puzzleBrandIcon = function(results) {
         if (results.puzzle.type == 'database') {
-            return TriboxContest.productBrandIcon(TriboxContest.Products[results.puzzle.product]);
+            return TriboxContest.puzzleIcon(results.puzzle.product);
         } else if (results.puzzle.type == 'nodatabase') {
             return TriboxContest.productBrandIcon(results.puzzle.input);
         } else {
@@ -369,6 +370,13 @@
     /**
      * Filter: Uppercase the top letter
      */
+    // 記録の puzzle.product から tribox SELECT の商品ページの URL を返す
+    app.filter('puzzleUrl', [function() {
+        return function(product) {
+            return TriboxContest.puzzleUrl(product);
+        };
+    }]);
+
     app.filter('uppercaseHead', [function() {
         return function(str) {
             if (str && 0 < str.length) {
@@ -413,5 +421,6 @@
 
 </script>
 <script src="/assets/javascripts/product-name-rules.js"></script>
+<script src="/assets/javascripts/puzzle-catalog.js"></script>
 
 [%- endmacro %]

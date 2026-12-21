@@ -126,7 +126,7 @@
                       <a
                         class="ranking-puzzle-brand-link"
                         ng-show="data.lastUsedPuzzleIcon"
-                        href="https://store.tribox.com/products/detail.php?product_id={{ data.lastUsedPuzzleId }}"
+                        ng-href="{{ data.lastUsedPuzzleId | puzzleUrl }}"
                         target="_blank"
                       >
                         <img
@@ -137,7 +137,7 @@
                       </a>
                       <a
                         class="ranking-link ranking-hide-mobile"
-                        href="https://store.tribox.com/products/detail.php?product_id={{ data.lastUsedPuzzleId }}"
+                        ng-href="{{ data.lastUsedPuzzleId | puzzleUrl }}"
                         target="_blank"
                       >{{ data.lastUsedPuzzleName }}</a>
                     </div>
@@ -257,8 +257,9 @@
                                                 if (results[cid][eid][uid].seasonPointVideoBonus) {
                                                     seasonPoints[eid][uid] += results[cid][eid][uid].seasonPointVideoBonus;
                                                 }
-                                                if (results[cid][eid][uid].puzzle && results[cid][eid][uid].puzzle.type == 'database') {
-                                                    var productId = results[cid][eid][uid].puzzle.product;
+                                                if (results[cid][eid][uid].puzzle && results[cid][eid][uid].puzzle.type == 'database' && TriboxContest.puzzleId(results[cid][eid][uid].puzzle.product) != -1) {
+                                                    // まとめた先の代表の商品IDで数える
+                                                    var productId = TriboxContest.puzzleId(results[cid][eid][uid].puzzle.product);
                                                     if (!(productId in usedPuzzles[eid][uid])) {
                                                         usedPuzzles[eid][uid][productId] = 0;
                                                     }
@@ -301,14 +302,14 @@
                                         var bestUsedPuzzleId = bestUsedPuzzles[eid][uid];
                                         var bestUsedPuzzleName = '';
                                         if (0 < bestUsedPuzzleId) {
-                                            bestUsedPuzzleName = TriboxContest.shortenProductName(TriboxContest.Products[bestUsedPuzzleId]);
+                                            bestUsedPuzzleName = TriboxContest.puzzleName(bestUsedPuzzleId);
                                         }
                                         var lastUsedPuzzleId = lastUsedPuzzles[eid][uid];
                                         var lastUsedPuzzleName = '';
                                         var lastUsedPuzzleIcon = '';
                                         if (0 < lastUsedPuzzleId) {
-                                            lastUsedPuzzleName = TriboxContest.shortenProductName(TriboxContest.Products[lastUsedPuzzleId]);
-                                            lastUsedPuzzleIcon = TriboxContest.productBrandIcon(TriboxContest.Products[lastUsedPuzzleId]);
+                                            lastUsedPuzzleName = TriboxContest.puzzleName(lastUsedPuzzleId);
+                                            lastUsedPuzzleIcon = TriboxContest.puzzleIcon(lastUsedPuzzleId);
                                         }
                                         seasonPointsSorted[eid].push({
                                             'uid': uid, 'seasonPoint': seasonPoints[eid][uid],

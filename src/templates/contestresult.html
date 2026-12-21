@@ -87,7 +87,7 @@ contest_url + "/contest/result/" + cid + "/" + eid %]
                           <a
                             class="contestresult-puzzle-name"
                             ng-if="p.productId != -1"
-                            href="https://store.tribox.com/products/detail.php?product_id={{ p.productId }}"
+                            ng-href="{{ p.productId | puzzleUrl }}"
                             target="_blank"
                           >{{ p.productName }}</a>
                           <span class="contestresult-puzzle-name contestresult-puzzle-name-other" ng-if="p.productId == -1">その他</span>
@@ -120,7 +120,7 @@ contest_url + "/contest/result/" + cid + "/" + eid %]
                           <a
                             class="contestresult-puzzle-name"
                             ng-if="p.productId != -1"
-                            href="https://store.tribox.com/products/detail.php?product_id={{ p.productId }}"
+                            ng-href="{{ p.productId | puzzleUrl }}"
                             target="_blank"
                           >{{ p.productName }}</a>
                           <span class="contestresult-puzzle-name contestresult-puzzle-name-other" ng-if="p.productId == -1">その他</span>
@@ -237,7 +237,7 @@ contest_url + "/contest/result/" + cid + "/" + eid %]
                         <div class="contestresult-table-puzzle">
                           <a
                             ng-if="r.puzzleIcon && r.puzzle.type == 'database'"
-                            href="https://store.tribox.com/products/detail.php?product_id={{ r.puzzle.product }}"
+                            ng-href="{{ r.puzzle.product | puzzleUrl }}"
                             target="_blank"
                           >
                             <img
@@ -253,7 +253,7 @@ contest_url + "/contest/result/" + cid + "/" + eid %]
                           <a
                             class="contestresult-table-line-clamp contestresult-table-link-default-color contestresult-table-hide-mobile"
                             ng-if="r.puzzle.type == 'database'"
-                            href="https://store.tribox.com/products/detail.php?product_id={{ r.puzzle.product }}"
+                            ng-href="{{ r.puzzle.product | puzzleUrl }}"
                             target="_blank"
                           >{{ r.puzzleF }}</a>
                           <span class="contestresult-table-hide-mobile" ng-if="r.puzzle.type != 'database'">{{ r.puzzleF }}</span>

@@ -346,7 +346,7 @@
                             <a
                               class="contestresult-table-line-clamp contestresult-table-link-default-color contestresult-table-hide-mobile"
                               ng-if="c.result.puzzle.type == 'database'"
-                              href="https://store.tribox.com/products/detail.php?product_id={{ c.result.puzzle.product }}"
+                              ng-href="{{ c.result.puzzle.product | puzzleUrl }}"
                               target="_blank"
                             >{{ c.result.puzzleF }}</a>
                             <span class="contestresult-table-hide-mobile" ng-if="c.result.puzzle.type != 'database'">{{ c.result.puzzleF }}</span>
@@ -492,7 +492,7 @@
                               <a
                                 class="contestresult-table-line-clamp contestresult-table-link-default-color contestresult-table-hide-mobile"
                                 ng-if="c.result.puzzle.type == 'database'"
-                                href="https://store.tribox.com/products/detail.php?product_id={{ c.result.puzzle.product }}"
+                                ng-href="{{ c.result.puzzle.product | puzzleUrl }}"
                                 target="_blank"
                               >{{ c.result.puzzleF }}</a>
                               <span class="contestresult-table-hide-mobile" ng-if="c.result.puzzle.type != 'database'">{{ c.result.puzzleF }}</span>

@@ -11,6 +11,9 @@ contest_url + '/contest/' + 'cid' + "/" + "eid" + "/confirm" %]
     contest_url=contest_url, page_url=page_url) ]] [% import
     "components/basejs.html" as basejs %] [[ basejs.print(firebaseapp_contest,
     firebaseapp_contest_apikey, firebaseapp_contest_senderid) ]]
+    [% if puzzle_select %]
+    <link rel="stylesheet" href="[[ url_for('static', filename='stylesheets/puzzle-picker.css') ]]">
+    [% endif %]
   </head>
   <body>
     <div class="container">
@@ -94,6 +97,65 @@ contest_url + '/contest/' + 'cid' + "/" + "eid" + "/confirm" %]
             </ul>
         </div>-->
 
+                [% if puzzle_select %]
+                <form name="submitForm" ng-submit="submitResult()">
+                  <div class="row">
+                    <div class="col md-6">
+                      [%if(eid == "333fm") %]
+                      <p>
+                        3×3×3
+                        最少手数種目では、メインで使用したキューブを1つ選んで選択してください。
+                      </p>
+                      [% endif %]
+                      <div id="puzzle-picker"></div>
+                      <p class="confirm-actions">
+                        <input
+                          type="submit"
+                          value="この内容で送信する"
+                          class="btn"
+                          style="cursor: pointer"
+                          ng-disabled="!puzzle.type"
+                        />
+                        <a
+                          href="/contest/[[cid]]/[[eid]]/{{ resultsData.type }}"
+                          class="btn btn-light btn-empty"
+                          >戻って修正する</a
+                        >
+                      </p>
+                      <p class="confirm-hint">
+                        <span ng-hide="puzzle.type">使用キューブを選ぶと送信できます</span>
+                      </p>
+                    </div>
+                    <div class="col md-6 confirm-review">
+                      <p class="pzp-label">記録</p>
+                      <div class="confirm-box">
+                        <div ng-show="resultsData.type != 'solution'">
+                          <div class="confirm-stats">
+                            <div class="confirm-stat confirm-main">
+                              <span class="confirm-k">{{ resultTitle | uppercaseHead }}</span>
+                              <span class="confirm-v">{{ resultResult }}</span>
+                            </div>
+                            <div class="confirm-stat" ng-show="resultResultAlt">
+                              <span class="confirm-k">{{ resultTitleAlt | uppercaseHead }}</span>
+                              <span class="confirm-v">{{ resultResultAlt }}</span>
+                            </div>
+                          </div>
+                          <div class="confirm-times">
+                            <span ng-repeat="t in confirmTimes track by $index"
+                              >{{ t.time }}<small ng-if="t.penalty">+2</small></span
+                            >
+                          </div>
+                        </div>
+                        <div ng-show="resultsData.type == 'solution'">
+                          <p class="confirm-k">解答</p>
+                          <p class="confirm-solution">{{ resultsData.details[0].solution }}</p>
+                        </div>
+                      </div>
+                      <p class="confirm-video">ビデオへのリンクはマイページから追加できます。</p>
+                    </div>
+                  </div>
+                </form>
+                [% else %]
                 <form name="submitForm" ng-submit="submitResult()">
                   <div class="row">
                     <div class="col md-6">
@@ -194,6 +256,7 @@ contest_url + '/contest/' + 'cid' + "/" + "eid" + "/confirm" %]
                   contesttimeform %] [[ contesttimeform.print(eid=eid,
                   useInput=False, clickable=False) ]]
                 [% endif %]
+                [% endif %]
 
                 [# <!--<p>@cid -> contestData:</p>
                 <pre>{{ contestData | json }}</pre>--> #]
@@ -233,7 +296,13 @@ contest_url + '/contest/' + 'cid' + "/" + "eid" + "/confirm" %]
       eid=eid, fetch_scrambles=False, fetch_results_top3=False,
       fetch_results_all=False)]]
 
+      [% if puzzle_select %]
+      <script type="text/javascript" src="[[ url_for('products_js') ]]"></script>
+      <script src="[[ url_for('static', filename='javascripts/puzzle-picker.js') ]]"></script>
+      [% endif %]
       <script>
+        // 使用キューブを tribox SELECT の商品から選ぶ (新しい選び方) かどうか
+        var PUZZLE_SELECT = [[ 'true' if puzzle_select else 'false' ]];
         app.controller("ContestConfirmCtrl", [
           "$scope",
           "$timeout",
@@ -292,6 +361,10 @@ contest_url + '/contest/' + 'cid' + "/" + "eid" + "/confirm" %]
                                 $scope.puzzle.input = lastUsedPuzzle.input;
                               } else if (lastUsedPuzzle.type == "unknown") {
                               }
+                            }
+                            if (PUZZLE_SELECT) {
+                              $scope.puzzle = {};
+                              mountPuzzlePicker(lastUsedPuzzle);
                             }
 
                             contestRef
@@ -352,6 +425,23 @@ contest_url + '/contest/' + 'cid' + "/" + "eid" + "/confirm" %]
                                           $scope.resultResultAlt = best.record;
                                         }
                                       }
+                                      $scope.confirmTimes = resultsData.details
+                                        .slice(0, e.attempts)
+                                        .map(function (d) {
+                                          if (d.condition == "DNF") {
+                                            return { time: "DNF" };
+                                          }
+                                          if (e.format != "time") {
+                                            return { time: d.record };
+                                          }
+                                          var penalty = d.condition == "+2";
+                                          return {
+                                            time: TriboxContest.formatTime(
+                                              d.record + (penalty ? 2.0 : 0)
+                                            ),
+                                            penalty: penalty,
+                                          };
+                                        });
                                       $scope.resultsDetail =
                                         $scope.turnOnButtons(
                                           e.format,
@@ -382,6 +472,53 @@ contest_url + '/contest/' + 'cid' + "/" + "eid" + "/confirm" %]
                   }
                 );
 
+              // 使用キューブの選択 (新しい選び方)
+              // 前回のキューブ (旧ストアの商品番号でも SELECT の商品IDでもよい) を選んだ状態から始める
+              var puzzleCatalog = null;
+              function mountPuzzlePicker(lastUsedPuzzle) {
+                TriboxContest.Puzzles.load().then(
+                  function (catalog) {
+                    puzzleCatalog = catalog;
+                    var initial = null;
+                    if (lastUsedPuzzle && lastUsedPuzzle.type == "database") {
+                      var option = catalog.find(lastUsedPuzzle.product);
+                      // 選べなくなったキューブは選び直してもらう。その他・不明に読み替えるものは、その他・不明から始める
+                      if (option && option.selectable) {
+                        initial = { type: "database", id: option.id };
+                      } else if (!option) {
+                        initial = { type: "unknown" };
+                      }
+                    } else if (lastUsedPuzzle && lastUsedPuzzle.type) {
+                      initial = { type: "unknown" };
+                    }
+                    PuzzlePicker.mount(
+                      document.getElementById("puzzle-picker"),
+                      {
+                        options: catalog.options,
+                        eventType: catalog.eventType("[[eid]]"),
+                        initial: initial,
+                        onChange: function (value) {
+                          $timeout(function () {
+                            $scope.puzzle = !value
+                              ? {}
+                              : value.type == "database"
+                              ? { type: "database", product: "" + value.id }
+                              : { type: "unknown" };
+                          });
+                        },
+                      }
+                    );
+                  },
+                  function (error) {
+                    console.error(error);
+                    $timeout(function () {
+                      $scope.error =
+                        "使用キューブの一覧を読み込めませんでした。ページを読み込み直してください。";
+                    });
+                  }
+                );
+              }
+
               var toFixedForPriority = function (n) {
                 nstr = String(n);
                 if (nstr.indexOf(".") != -1) {
@@ -407,7 +544,20 @@ contest_url + '/contest/' + 'cid' + "/" + "eid" + "/confirm" %]
                     ng-if が成り立たない <option> はDOM上から消されるからこれがうまくいく。
                     */
                     var puzzle = { type: $scope.puzzle.type };
-                    if ($scope.puzzle.type == "database") {
+                    if (PUZZLE_SELECT) {
+                      if ($scope.puzzle.type == "database") {
+                        var option =
+                          puzzleCatalog &&
+                          puzzleCatalog.find($scope.puzzle.product);
+                        if (!option || !option.selectable) {
+                          $scope.error = "キューブを選択してください。";
+                          return;
+                        }
+                        puzzle.product = Number(option.id);
+                      } else if ($scope.puzzle.type != "unknown") {
+                        return;
+                      }
+                    } else if ($scope.puzzle.type == "database") {
                       if (
                         !$scope.puzzle.brand ||
                         document.getElementById(

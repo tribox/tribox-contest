@@ -1,0 +1,68 @@
+/* 確認画面: 使用キューブの選択と、記録の振り返り */
+.pzp-label { font-size: 13px; color: #888; margin: 0 0 6px; }
+.pzp-current { display: flex; align-items: center; gap: 12px; border: 1px solid var(--color-border-lighter, #ddd); border-radius: 10px; padding: 10px 14px; background: #fff; }
+.pzp-logo { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.pzp-logo-none { width: 28px; flex: none; }
+.pzp-name { font-size: 16px; font-weight: 700; color: #333; line-height: 1.3; }
+.pzp-name.pzp-empty { color: #aaa; font-weight: 400; }
+.pzp-sub { font-size: 12px; color: #999; }
+.pzp-toggle { margin-left: auto; border: 1px solid var(--color-border-lighter, #ccc); background: #fff; border-radius: 8px; padding: 6px 14px; font-size: 13px; color: #555; cursor: pointer; white-space: nowrap; }
+.pzp-panel { border: 1px solid #1c96e0; border-radius: 10px; padding: 12px; margin-top: 8px; background: #fff; }
+.pzp-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 13px; color: #666; margin-bottom: 10px; }
+.pzp-filters label { margin: 0; font-weight: 400; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.pzp-filters select { width: auto; display: inline-block; font-size: 13px; line-height: 1.4; padding: 3px 26px 3px 8px; height: auto; border: 1px solid #ccc; border-radius: 6px; margin: 0; color: #444;
+  -webkit-appearance: none; -moz-appearance: none; appearance: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23666' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center; }
+.pzp-filters input[type="checkbox"] { margin: 0; }
+.pzp-makers { display: flex; flex-wrap: wrap; gap: 6px; }
+.pzp-maker { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #ddd; border-radius: 999px; padding: 4px 12px; font-size: 13px; color: #444; background: #fff; cursor: pointer; }
+.pzp-maker img { width: 18px; height: 18px; object-fit: contain; }
+.pzp-maker.pzp-on { background: #e6f3fc; color: #0b5c93; border-color: #1c96e0; box-shadow: 0 0 0 1px #1c96e0; font-weight: 600; }
+.pzp-list { max-height: 330px; overflow: auto; margin-top: 10px; border-top: 1px solid #eee; -webkit-overflow-scrolling: touch; }
+.pzp-note { font-size: 12px; color: #999; padding: 8px 4px 4px; }
+.pzp-row { display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+.pzp-row:hover { background: #f3f9fd; }
+.pzp-row .pzp-name { font-size: 15px; }
+.pzp-tag { font-size: 10px; border-radius: 4px; padding: 0 5px; background: #fee; color: #844; margin-left: 6px; }
+.pzp-other { margin-top: 10px; font-size: 13px; }
+.pzp-other a { color: #1c96e0; cursor: pointer; text-decoration: underline; }
+@media (max-width: 767px) { .pzp-list { max-height: 50vh; } .pzp-maker { padding: 6px 12px; } }
+.pzp-current > div { flex: 1 1 auto; min-width: 0; }
+.pzp-toggle { flex: none; }
+@media (max-width: 480px) {
+  .pzp-current { padding: 10px; gap: 8px; }
+  .pzp-current .pzp-logo, .pzp-current .pzp-logo-none { width: 24px; height: 24px; }
+  .pzp-current .pzp-logo-none { height: 0; }
+  .pzp-toggle { padding: 6px 10px; font-size: 12px; }
+  .pzp-sub { font-size: 11px; white-space: nowrap; }
+}
+
+
+/* 送信ボタンの段 */
+.confirm-actions { margin: 44px 0 6px; }
+.confirm-actions input[disabled] { opacity: .45; cursor: not-allowed !important; }
+.confirm-hint { font-size: 12px; color: #c0392b; min-height: 1em; margin: 0; }
+
+/* 記録の振り返り */
+.confirm-box { border: 1px solid var(--color-border-lighter, #ddd); border-radius: 12px; padding: 24px 24px 12px; background: #fff; }
+.confirm-stats { display: flex; align-items: flex-start; gap: 40px; white-space: nowrap; }
+.confirm-stat { display: flex; flex-direction: column; }
+.confirm-k { font-size: 12px; color: #999; line-height: 1; margin-bottom: 8px; letter-spacing: .02em; }
+.confirm-v { font-size: 30px; line-height: 1; color: #777; font-weight: 400; font-variant-numeric: tabular-nums; }
+.confirm-main .confirm-v { color: #333; font-weight: 600; }
+.confirm-times { display: grid; grid-auto-flow: column; grid-auto-columns: auto; justify-content: space-between; align-items: baseline; gap: 8px;
+  margin-top: 24px; padding-top: 20px; padding-bottom: 12px; border-top: 1px solid #eee;
+  color: #666; font-size: 15px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.confirm-times span { position: relative; }
+.confirm-times small { position: absolute; right: 0; top: 100%; margin-top: 4px; font-size: 10px; line-height: 1; color: #999; }
+.confirm-solution { font-size: 15px; color: #444; word-break: break-word; margin: 0 0 12px; }
+.confirm-video { font-size: 12px; color: #999; margin: 12px 0 0; }
+@media (max-width: 767px) { .confirm-review { margin-top: 44px; } }
+@media (max-width: 480px) {
+  .confirm-times { font-size: 3.4vw; gap: 2px; }
+  .confirm-times small { font-size: 9px; }
+  .confirm-box { padding: 20px 14px 8px; }
+  .confirm-stats { gap: 6vw; }
+  .confirm-v { font-size: 6.6vw; }
+}
+@media (max-width: 360px) { .confirm-box { padding-left: 10px; padding-right: 10px; } }
