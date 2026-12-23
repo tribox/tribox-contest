@@ -198,6 +198,14 @@ node --max-old-space-size=3000 contestmanager/generate-fmcimages.js -s 20162
 ```
 ※ `create-season.js` の中でresultsのスナップショットを取得するので `--max-old-space-size` でヒープサイズを上げておく必要がある（根本を直したい）。
 
+FTO のスクランブルは TNoodle で生成できないため、別途生成したものを `create-season.js` の**後に**投入する（先に投入すると `create-season.js` が他の競技のスクランブルを生成しない）。
+ファイルは1行に1スクランブルで、行数は「節数 × 5」ちょうどにする。シーズン内のコンテストに先頭から5個ずつ割り当てられる。
+```bash
+node contestmanager/import-scrambles.js efto 20162 fto.txt          # dry-run で割り当てを確認
+node contestmanager/import-scrambles.js efto 20162 fto.txt --apply  # 書き込み
+node contestmanager/import-scrambles.js efto 20162 --check          # 未投入のコンテストがないか確認
+```
+
 また、`app/views/index.scala.html` と `app/views/user.scala.html` と `app/views/ranking.scala.html` を変更して、シーズンリンク用のボタンを付ける。
 
 編集後、再コンパイル (jarの再生成) が必要。
