@@ -1,0 +1,149 @@
+[% set title = "使用キューブの変更" %]
+
+<!DOCTYPE html>
+<html lang="ja" ng-app="contestApp">
+  <head>
+    [% import "components/header.html" as header %] [[ header.print(title=title,
+    description=contest_description, sitename=contest_name,
+    contest_url=contest_url, page_url=page_url) ]] [% import
+    "components/basejs.html" as basejs %] [[ basejs.print(firebaseapp_contest,
+    firebaseapp_contest_apikey, firebaseapp_contest_senderid) ]] [% import
+    "components/authjs.html" as authjs %] [[ authjs.print(redirect_login="",
+    redirect_logout="", check_first=True) ]]
+    <link rel="stylesheet" href="[[ url_for('static', filename='stylesheets/puzzle-picker.css') ]]">
+    <link rel="stylesheet" href="[[ url_for('static', filename='stylesheets/puzzle-change.css') ]]">
+  </head>
+  <body>
+    <div class="container">
+      [% import "components/bodyheader.html" as bodyheader %]
+      [[ bodyheader.print(title=title, contest_name=contest_name) ]]
+
+      <div ng-controller="AuthCtrl">
+        <div ng-controller="PuzzleChangeCtrl">
+          <div ng-hide="state">
+            <div class="cube-loader"><div class="cube-loader-grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="cube-loader-text">Loading...</div></div>
+          </div>
+          <div id="main-content" class="hide" ng-show="state">
+            [% import "components/authinfo.html" as authinfo %]
+            [[ authinfo.print() ]]
+
+            <h2>使用キューブの変更</h2>
+
+            <p ng-show="state == 'closed'">現在、使用キューブの変更は受け付けていません。</p>
+            <p ng-show="state == 'before'">受付は {{ period.openAt | toDate }} に始まります。</p>
+            <p ng-show="state == 'ended'">受付は終了しました。</p>
+            <p ng-show="state == 'error'" class="color-error">読み込めませんでした。時間をおいて、もう一度お試しください。</p>
+            <p ng-show="state == 'logout'"><a href="[[ url_for('login') ]]">ログイン</a>すると、使用キューブを変更できます。</p>
+            <div ng-show="state == 'open' || state == 'empty'">
+              <p class="pzc-period">
+                参加済みの記録の使用キューブを変更できます。タイムや順位は変わりません。<br />
+                受付は {{ period.closeAt | toDate }} までです。期間中は何度でも変更できます。
+              </p>
+              <p ng-show="state == 'empty'">変更できる記録がありません。</p>
+            </div>
+            <div id="puzzle-change"></div>
+          </div>
+        </div>
+      </div>
+
+      [% include "components/bodyfooter.html" %]
+    </div>
+
+    [% import "components/contestpickerjs.html" as contestpickerjs %]
+    [[ contestpickerjs.print(cid="", eid="") ]]
+    <script src="[[ url_for('products_js') ]]"></script>
+    <script src="[[ url_for('static', filename='javascripts/puzzle-picker.js') ]]"></script>
+    <script src="[[ url_for('static', filename='javascripts/puzzle-change.js') ]]"></script>
+    <script>
+      app.controller("PuzzleChangeCtrl", ["$scope", "$timeout", "Auth", function ($scope, $timeout, Auth) {
+        var started = false;
+        var setState = function (state) {
+          $timeout(function () {
+            $scope.state = state;
+            angular.element(document.getElementById("main-content")).removeClass("hide");
+          });
+        };
+        var read = function (ref) {
+          return ref.once("value").then(function (snap) { return snap.val(); });
+        };
+        var contestLabel = function (cid) {
+          return cid.slice(1, 5) + (cid.charAt(5) == "1" ? "前半期" : "後半期") + " 第" + Number(cid.slice(6)) + "節";
+        };
+
+        Auth.$onAuthStateChanged(function (authData) {
+          if (!authData) { setState("logout"); return; }
+          if (started) return;
+          started = true;
+          read(contestRef.child("puzzleChange")).catch(function () { return null; }).then(function (period) {
+            var now = Date.now();
+            $scope.period = period;
+            if (!period) return setState("closed");
+            if (now < period.openAt) return setState("before");
+            if (now >= period.closeAt) return setState("ended");
+            return load(authData.uid, period);
+          }).catch(function (error) { console.error(error); setState("error"); });
+        });
+
+        function load(uid, period) {
+          return Promise.all([
+            read(contestRef.child("events")),
+            read(contestRef.child("userhistories").child(uid)),
+            TriboxContest.Puzzles.load()
+          ]).then(function (r) {
+            var events = r[0], histories = r[1] || {}, catalog = r[2], rows = {}, jobs = [];
+            Object.keys(histories).forEach(function (cid) {
+              if (cid < period.from || period.to < cid) return;
+              Object.keys(histories[cid]).forEach(function (eid) {
+                if (!events[eid] || !histories[cid][eid].hasCompeted) return;
+                jobs.push(read(contestRef.child("results").child(cid).child(eid).child(uid)).then(function (result) {
+                  if (!result || !result.endAt || !result.result || !result.puzzle) return;
+                  (rows[eid] = rows[eid] || []).push({
+                    cid: cid, label: contestLabel(cid),
+                    result: TriboxContest.formatResult(result, eid, events), puzzle: result.puzzle
+                  });
+                }));
+              });
+            });
+            return Promise.all(jobs).then(function () {
+              var order = Object.keys(ContestPicker.eventIcons);
+              var list = Object.keys(rows).sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); }).map(function (eid) {
+                return {
+                  id: eid.slice(1), name: events[eid].name,
+                  icon: ContestPicker.eventIcons[eid] ? "/assets/images/icons/" + ContestPicker.eventIcons[eid] : "",
+                  rows: rows[eid].sort(function (a, b) { return a.cid < b.cid ? 1 : -1; })
+                };
+              });
+              if (!list.length) return setState("empty");
+              PuzzleChange.mount(document.getElementById("puzzle-change"), {
+                events: list, catalog: catalog,
+                describe: function (puzzle) {
+                  var icon = TriboxContest.puzzleBrandIcon({ puzzle: puzzle });
+                  return { name: TriboxContest.formatPuzzle({ puzzle: puzzle }), logo: icon ? "/assets/images/brand_logo/" + encodeURIComponent(icon) + ".png" : "" };
+                },
+                save: function (event, targets, puzzle) { return save(uid, event, targets, puzzle); }
+              });
+              setState("open");
+            });
+          });
+        }
+
+        var samePuzzle = function (a, b) {
+          return !!a && !!b && a.type == b.type && (a.product || 0) == (b.product || 0) && (a.input || "") == (b.input || "");
+        };
+
+        function save(uid, event, targets, puzzle) {
+          var eid = "e" + event.id, lastRef = contestRef.child("users").child(uid).child("lastUsedPuzzles").child(eid);
+          return read(lastRef).then(function (last) {
+            var updates = {};
+            targets.forEach(function (row) { updates["results/" + row.cid + "/" + eid + "/" + uid + "/puzzle"] = puzzle; });
+            // いちばん新しい記録を直したときは、次の節で最初から選ばれるキューブもそろえる (そのあとに別のキューブで参加していれば触らない)
+            if (targets.indexOf(event.rows[0]) >= 0 && samePuzzle(last, event.rows[0].puzzle)) {
+              updates["users/" + uid + "/lastUsedPuzzles/" + eid] = puzzle;
+            }
+            return contestRef.update(updates);
+          });
+        }
+      }]);
+    </script>
+  </body>
+</html>

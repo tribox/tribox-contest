@@ -21,6 +21,15 @@ app.controller('AuthSettingCtrl', ['$scope', '$firebaseObject', 'Auth', function
     $scope.usersecretData = null;
     $scope.settingLoaded = false;
 
+    // 使用キューブの変更は、受付期間中だけリンクを出す
+    $scope.puzzleChangeOpen = false;
+    contestRef.child('puzzleChange').once('value', function(snapPeriod) {
+        var period = snapPeriod.val();
+        $scope.$applyAsync(function() {
+            $scope.puzzleChangeOpen = !!period && period.openAt <= Date.now() && Date.now() < period.closeAt;
+        });
+    }, function() {});
+
     Auth.$onAuthStateChanged(function(authData) {
         if (authData) {
             $scope.authData = authData;
@@ -166,6 +175,10 @@ app.controller('AuthSettingCtrl', ['$scope', '$firebaseObject', 'Auth', function
                 <tr>
                     <th><label>自己紹介</label></th>
                     <td><textarea class="form-control" ng-model="userData.bio"></textarea></td>
+                </tr>
+                <tr ng-if="puzzleChangeOpen">
+                    <th>使用キューブ</th>
+                    <td><a href='[[ url_for("setting_puzzle") ]]'>過去の節の使用キューブを変更する</a></td>
                 </tr>
                 <tr>
                     <th>ストア&コンテスト連携</th>
