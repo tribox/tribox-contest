@@ -108,6 +108,21 @@ var checkWinners = function() {
                 countTargetContests++;
             }
         });
+
+        // シーズン中に一度も開催していない競技は入賞者を出さない。
+        // 新しく足した競技（FTO など）が events にあるだけで、全員 0 ポイントのまま 3 人が入賞扱いになるのを防ぐ
+        var heldEvents = {};
+        Object.keys(targetContests).forEach(function(contestId) {
+            (targetContests[contestId].events || []).forEach(function(eventId) {
+                heldEvents[eventId] = true;
+            });
+        });
+        Object.keys(Events).forEach(function(eventId) {
+            if (!heldEvents[eventId]) {
+                console.log('Skip ' + eventId + ' (not held in season ' + targetSeason + ')');
+                delete Events[eventId];
+            }
+        });
         console.log(countTargetContests + ' contests in the target season.');
 
         // 入賞者のリスト
@@ -190,6 +205,7 @@ var checkWinners = function() {
             'esq1':   [10000, 5000, 3000],
             'eskewb': [15000, 7500, 4000],
             'eclock': [10000, 5000, 3000],
+            'efto':   [10000, 5000, 3000],
         };
         Object.keys(Events).forEach(function(eventId) {
             for (var i = 0; i < 3; i++) {

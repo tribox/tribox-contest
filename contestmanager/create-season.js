@@ -14,7 +14,10 @@ var Config = require('./config.js');
 var contestRef = require('./contestref.js').ref;
 
 // デフォルトの競技
-var EventsDefault = ['e333', 'e222', 'e444', 'e555', 'e666', 'e777', 'e333bf', 'e333fm', 'e333oh', 'eminx', 'epyram', 'eskewb', 'esq1', 'eclock'];
+var EventsDefault = ['e333', 'e222', 'e444', 'e555', 'e666', 'e777', 'e333bf', 'e333fm', 'e333oh', 'eminx', 'epyram', 'eskewb', 'esq1', 'eclock', 'efto'];
+
+// TNoodle で生成できない競技 (import-scrambles.js で別途投入する)
+var EventsExternalScramble = ['efto'];
 
 
 var usage = function() {
@@ -112,6 +115,9 @@ contestRef.child('events').once('value', function(snap) {
 
             var url = 'http://' + Config.TNOODLE_HOST + ':2014/scramble/.json?seed=' + contestId + Config.SEED;
             contest.events.forEach(function(eventId) {
+                if (EventsExternalScramble.indexOf(eventId) !== -1) {
+                    return;
+                }
                 url += '&' + eventId + '=' + Events[eventId].scramblePuzzle + '*' + Events[eventId].attempts;
             });
             console.log('Creating scrambles for ' + contestId + ' ...');
