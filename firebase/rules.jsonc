@@ -168,6 +168,28 @@
             }
         },
 
+        // 使用キューブの変更の受付 (openAt 以上 closeAt 未満のあいだ、from から to までの節が対象)
+        "puzzleChange": {
+            ".read": true,
+            ".write": false,
+            ".validate": "newData.hasChildren(['openAt', 'closeAt', 'from', 'to'])",
+            "openAt": {
+                ".validate": "newData.isNumber()"
+            },
+            "closeAt": {
+                ".validate": "newData.isNumber() && newData.parent().child('openAt').val() < newData.val()"
+            },
+            "from": {
+                ".validate": "newData.isString() && newData.val().matches(/^c[0-9]{4}(1|2)[0-9]{2}$/)"
+            },
+            "to": {
+                ".validate": "newData.isString() && newData.val().matches(/^c[0-9]{4}(1|2)[0-9]{2}$/)"
+            },
+            "$other": {
+                ".validate": false
+            }
+        },
+
         // Database of events
         "events": {
             ".read": true,
@@ -345,6 +367,8 @@
                             }
                         },
                         "puzzle": {
+                            // 使用キューブの変更: 受付期間中 (puzzleChange) は、対象の節の参加済みの記録に限り本人が使用キューブだけを書き換えられる
+                            ".write": "auth != null && auth.uid === $user_id && newData.exists() && data.parent().child('endAt').exists() && root.child('puzzleChange').hasChildren(['openAt', 'closeAt', 'from', 'to']) && root.child('puzzleChange/openAt').val() <= now && now < root.child('puzzleChange/closeAt').val() && root.child('puzzleChange/from').val() <= $contest_id && $contest_id <= root.child('puzzleChange/to').val()",
                             ".validate": "newData.hasChildren(['type'])",
                             "type": {
                                 ".validate": "newData.isString() && (newData.val() == 'database' || newData.val() == 'nodatabase' || newData.val() == 'unknown')"
