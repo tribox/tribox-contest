@@ -20,8 +20,8 @@ var updateEvents = function() {
             console.error(error);
             process.exit(1);
         } else {
-            // 末尾に追加する (Clock が 190)
-            contestRef.child('events').child('efto').setPriority(200, function(error) {
+            // WCA の並びに合わせて Clock (110) と Megaminx (120) の間に置く
+            contestRef.child('events').child('efto').setPriority(115, function(error) {
                 if (error) {
                     console.error(error);
                     process.exit(1);
