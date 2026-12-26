@@ -1,5 +1,5 @@
-[% set page_url = contest_url + "ranking/" + sid + "/puzzle/all" %] [% set title
-= "Puzzle Ranking All" + sid[0:4] + " " + sid[4:5] + "H" %]
+[% set title = "Puzzle Ranking (All) – " + (sid | season_label) %]
+[% set page_url = (contest_url | trim("/")) + "/ranking/" + sid + "/puzzle/all" %]
 
 <!DOCTYPE html>
 <html lang="ja" ng-app="contestApp">
@@ -8,7 +8,7 @@
   >
     [% import "components/header.html" as header %] [[ header.print(title=title,
     description=contest_description, sitename=contest_name,
-    contest_url=contest_url, page_url=page_url) ]]
+    contest_url=contest_url, page_url=page_url, card='puzzle-ranking') ]]
     [% import "components/basejs.html" as basejs %] [[
     basejs.print(firebaseapp_contest, firebaseapp_contest_apikey,
     firebaseapp_contest_senderid, firebaseapp_wca) ]]

@@ -12,6 +12,7 @@ from flask import Flask, make_response, redirect, render_template, request, send
 from src.models.verifying import Verifying
 from src.models.customer import Customer
 from src.models import wmid
+from src import page_meta
 
 
 app = Flask(
@@ -36,6 +37,7 @@ jinja_options.update({
     "comment_end_string": "#]",
 })
 app.jinja_options = jinja_options
+app.jinja_env.filters.update(page_meta.FILTERS)
 
 
 # 定数 from 環境変数

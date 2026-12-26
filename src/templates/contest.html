@@ -1,5 +1,5 @@
-[% set title = "Contest" + cid %] [% set page_url = contest_url + '/contest/' +
-cid %]
+[% set title = "Results – " + (cid | week_label) %]
+[% set page_url = (contest_url | trim("/")) + "/contest/" + cid %]
 
 <!DOCTYPE html>
 <html lang="ja" ng-app="contestApp">
@@ -8,7 +8,7 @@ cid %]
   >
     [% import "components/header.html" as header %] [[ header.print(title=title,
     description=contest_description, sitename=contest_name,
-    contest_url=contest_url, page_url=page_url) ]] [% import
+    contest_url=contest_url, page_url=page_url, card='333') ]] [% import
     "components/basejs.html" as basejs %] [[ basejs.print(firebaseapp_contest,
     firebaseapp_contest_apikey, firebaseapp_contest_messagingsenderid, firebaseapp_wca) ]] [%
     import "components/authjs.html" as authjs %] [[
