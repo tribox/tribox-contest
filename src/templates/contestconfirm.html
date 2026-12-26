@@ -253,7 +253,7 @@ contest_url + '/contest/' + 'cid' + "/" + "eid" + "/confirm" %]
 
                 [% if eid != "333fm" %]
                   [% import "contesttimeform.html" as
-                  contesttimeform %] [[ contesttimeform.print(eid=eid,
+                  contesttimeform %] [[ contesttimeform.print(eid=eid, cid=cid,
                   useInput=False, clickable=False) ]]
                 [% endif %]
                 [% endif %]
@@ -333,7 +333,7 @@ contest_url + '/contest/' + 'cid' + "/" + "eid" + "/confirm" %]
                         $scope.contestConfirmLoaded = true;
                       });
                     } else {
-                      var e = snapEvent.val();
+                      var e = TriboxContest.adjustEvents({ "e[[eid]]": snapEvent.val() }, "[[cid]]")["e[[eid]]"];
                       $timeout(function () {
                         $scope.resultTitle = e.method + " of " + e.attempts;
                         if (e.method == "average") {

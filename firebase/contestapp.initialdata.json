@@ -25,7 +25,7 @@
         },
         "e333bf": {
             ".priority" : 50.0,
-            "attempts": 3,
+            "attempts": 5,
             "format": "time",
             "hasInspection": false,
             "method": "best",

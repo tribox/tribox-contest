@@ -49,7 +49,7 @@
         [% import "/contestscrambles.html" as contestscrambles %]
         [[ contestscrambles.print(eid=eid) ]]
         [% import "contesttimeform.html" as contesttimeform %]
-        [[ contesttimeform.print(eid=eid, useInput=True, clickable=True) ]]
+        [[ contesttimeform.print(eid=eid, cid=cid, useInput=True, clickable=True) ]]
 
         <p id="input-completed" class="margin-top-20 text-center hide">
             入力が完了しました。間違いがなければ確認ページへ進んでください。<br>

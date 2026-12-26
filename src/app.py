@@ -37,6 +37,15 @@ jinja_options.update({
 })
 app.jinja_options = jinja_options
 
+# この節から 3x3x3 目隠しは Best of 5 (それより前の節は Best of 3)
+BF_BO5_FROM = 2027101
+
+def is_bf_bo5(cid):
+    """その節の 3x3x3 目隠しが Best of 5 かどうか"""
+    return cid.isdecimal() and int(cid) >= BF_BO5_FROM
+
+app.jinja_env.globals.update(BF_BO5_FROM=BF_BO5_FROM, is_bf_bo5=is_bf_bo5)
+
 
 # 定数 from 環境変数
 SITE_NAME = "tribox Contest"

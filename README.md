@@ -190,6 +190,11 @@ cd /path/to/tnoodle
 java -jar wca/dist/TNoodle-WCA.jar  # TNoodle起動
 ```
 
+2027年前半期 (20271) を作成する前に一度だけ、3x3x3 目隠しの試技数を 5 に変更する。先に `src/` をデプロイしておくこと（それより前の節は `src/app.py` の `BF_BO5_FROM` により 3 回のまま扱われる）。
+```bash
+node contestmanager/set-bf-bo5.js
+```
+
 スクランブルデータ生成して、firebaseデータベースに書き込む。
 引数は、シーズン。例えば、20161 (2016年前半期)、20162 (2016年後半期)、20171 (2017年前半期)、......
 ```bash

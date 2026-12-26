@@ -190,6 +190,7 @@ app.controller('IndexCtrl', ['$scope', '$timeout', '$interval', function($scope,
                     var participants = snapParticipants.val();
                     contestRef.child('contests').child(inProgress).once('value', function(snapContest) {
                         var inProgressContest = snapContest.val();
+                        TriboxContest.adjustEvents(events, inProgressContest.contestId);
 
                         // 種目を表示グループに分割 (7x7x7 と 3x3x3片手 の後で区切る)
                         var eventGroups = [];
