@@ -1,5 +1,5 @@
-[% set title = "Contest Confirm" + cid + " (" + eid + ")" %] [% set page_url =
-contest_url + '/contest/' + 'cid' + "/" + "eid" + "/confirm" %]
+[% set title = (eid | event_name) + " Confirm – " + (cid | week_label) %]
+[% set page_url = (contest_url | trim("/")) + "/contest/" + cid + "/" + eid + "/confirm" %]
 
 <!DOCTYPE html>
 <html lang="ja" ng-app="contestApp">
@@ -8,7 +8,7 @@ contest_url + '/contest/' + 'cid' + "/" + "eid" + "/confirm" %]
   >
     [% import "components/header.html" as header %] [[ header.print(title=title,
     description=contest_description, sitename=contest_name,
-    contest_url=contest_url, page_url=page_url) ]] [% import
+    contest_url=contest_url, page_url=page_url, event=eid) ]] [% import
     "components/basejs.html" as basejs %] [[ basejs.print(firebaseapp_contest,
     firebaseapp_contest_apikey, firebaseapp_contest_senderid) ]]
     [% if puzzle_select %]
