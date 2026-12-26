@@ -1,5 +1,5 @@
-[% macro print(eid='', useInput=False, clickable=False) -%]
-[% if eid == "demo" or (eid != "333bf" and eid != "666" and eid != "777") %]
+[% macro print(eid='', cid='', useInput=False, clickable=False) -%]
+[% if eid == "demo" or ((eid != "333bf" or is_bf_bo5(cid)) and eid != "666" and eid != "777") %]
     <div id="timeforms" class="row">
         <div class="col md-1"></div>
         <div class="col md-2 timeform-wrap" ng-repeat="i in range(5)">

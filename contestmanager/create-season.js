@@ -36,6 +36,12 @@ contestRef.child('events').once('value', function(snap) {
         season = process.argv[2].substr(4);
     }
 
+    // 2027年前半期から 3x3x3 目隠しは Best of 5
+    if (parseInt(process.argv[2]) >= 20271 && Events.e333bf.attempts !== 5) {
+        console.error('e333bf の attempts が 5 ではありません。先に set-bf-bo5.js を実行してください。');
+        process.exit(1);
+    }
+
     var beginMonth, endMonth, seasonName;
     if (season === '1') {
         beginMonth = 0; // January
