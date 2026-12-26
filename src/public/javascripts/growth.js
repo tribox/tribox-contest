@@ -209,7 +209,7 @@ async function load() {
   ]);
   EVENTS = events || {};
   { const cnt = {}; Object.keys(hist).forEach(c => Object.keys(hist[c] || {}).forEach(e => { if (EVENTS[e]) cnt[e] = (cnt[e] || 0) + 1; }));
-    const order = ['333', '222', '444', '555', '666', '777', '333bf', '333fm', '333oh', 'clock', 'minx', 'pyram', 'skewb', 'sq1', '444bf', '555bf', '333mbf', 'fto'];
+    const order = ['333', '222', '444', '555', '666', '777', '333bf', '333fm', '333oh', 'clock', 'fto', 'minx', 'pyram', 'skewb', 'sq1', '444bf', '555bf', '333mbf'];
     const ks = Object.keys(cnt).map(e => e.slice(1)), pos = k => { const i = order.indexOf(k); return i < 0 ? 99 : i; };
     ks.sort((a, b) => pos(a) - pos(b) || a.localeCompare(b));
     // 種目の列には、いまある種目を全部いつも同じ順に並べる。一度も参加していない種目は薄くして押せなくする
@@ -1530,7 +1530,7 @@ function drawGrain(c2, cv, mul = 1) {   // mul：濃さの倍率（地と板で�
   c2.restore();
 }
 // 種目アイコン（cubing-icons の文字）。並びは WCA の順。いまの種目だけ濃く
-const ICON_ORDER = ['333', '222', '444', '555', '666', '777', '333bf', '333fm', '333oh', 'clock', 'minx', 'pyram', 'skewb', 'sq1', '444bf', '555bf', '333mbf', 'fto'];
+const ICON_ORDER = ['333', '222', '444', '555', '666', '777', '333bf', '333fm', '333oh', 'clock', 'fto', 'minx', 'pyram', 'skewb', 'sq1', '444bf', '555bf', '333mbf'];
 function iconGlyph(k) {
   const el = document.createElement('span'); el.className = 'cubing-icon event-' + k; el.style.position = 'absolute'; document.body.append(el);
   const c = getComputedStyle(el, '::before').content; el.remove();
