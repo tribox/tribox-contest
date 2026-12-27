@@ -71,6 +71,14 @@
         }
     };
 
+    // 3x3x3 目隠しは途中の節から Best of 5 になったので、それより前の節では試技数を 3 に読み替える
+    TriboxContest.adjustEvents = function(Events, cid) {
+        if (Events && Events.e333bf && parseInt(cid, 10) < [[ BF_BO5_FROM ]]) {
+            Events.e333bf.attempts = 3;
+        }
+        return Events;
+    };
+
     // Details を整形する
     TriboxContest.formatDetails = function(results, e, Events) {
         // Work around: detailsがundefinedの場合は空文字列を返す

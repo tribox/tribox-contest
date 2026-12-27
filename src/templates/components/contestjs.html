@@ -180,9 +180,9 @@ fetch_results_all=False) -%]
       // Fetch event data followed by contest data
       contestRef.child('events').once('value', function(snapEvents) {
           if (snapEvents.exists()) {
-              window.TriboxContest.events = snapEvents.val();
+              window.TriboxContest.events = TriboxContest.adjustEvents(snapEvents.val(), '[[ cid ]]');
               $timeout(function() {
-                  $scope.events = snapEvents.val();
+                  $scope.events = TriboxContest.adjustEvents(snapEvents.val(), '[[ cid ]]');
               });
               contestRef.child('contests').child('c[[ cid ]]').once('value', function(snapContest) {
                   if (snapContest.exists() && snapContest.val()._dummy == null) {
