@@ -107,25 +107,8 @@
         <div class="index-contest-card">
             <div class="index-contest-title">{{ inProgressContest.contestName.replace('tribox Contest ', '') }} 開催中！</div>
             <div class="index-contest-deadline">{{ inProgressContest.endAt | toDeadline }} 締め切り</div>
-            <div class="index-event-list">
-                <div class="index-event-section" ng-repeat="group in eventGroups">
-                    <a
-                        class="index-event-row"
-                        ng-class="{'index-event-done': eventsDone[e] == true}"
-                        ng-repeat="e in group"
-                        ng-href="{{ authData ? ('/contest/' + inProgressContest.contestId + '/' + (e | removeHead) + ((eventsDone[e] && eventsDone[e] !== true) ? ('/' + eventsDone[e]) : '')) : '[[ url_for('login') ]]' }}"
-                    >
-                        <span class="index-event-check">
-                            <img ng-if="eventsDone[e] == true" class="index-event-check-icon" src="/assets/images/icons/check-circle.png" alt="参加済み" />
-                            <i ng-if="eventsDone[e] && eventsDone[e] !== true" class="fa fa-play-circle index-event-resume-icon"></i>
-                        </span>
-                        <span class="cubing-icon event-{{ e | removeHead }} index-event-icon"></span>
-                        <span class="index-event-name">{{ events[e].name }}</span>
-                        <span class="index-event-format" ng-class="'index-format-' + events[e].method + (events[e].method == 'best' ? events[e].attempts : '')">{{ {'average':'Avg.','mean':'Mean','best':'Best'}[events[e].method] + ' of ' + events[e].attempts }}</span>
-                        <span class="index-event-count"><img class="index-event-count-icon" src="/assets/images/icons/users.png" alt="" /> {{ participants[e] }}</span>
-                    </a>
-                </div>
-            </div>
+            [% import "components/eventlist.html" as eventlist %]
+            [[ eventlist.print(contest="inProgressContest") ]]
         </div>
         </div>
 
@@ -192,19 +175,7 @@ app.controller('IndexCtrl', ['$scope', '$timeout', '$interval', function($scope,
                         var inProgressContest = snapContest.val();
                         TriboxContest.adjustEvents(events, inProgressContest.contestId);
 
-                        // 種目を表示グループに分割 (7x7x7 と 3x3x3片手 の後で区切る)
-                        var eventGroups = [];
-                        if (inProgressContest && inProgressContest.events) {
-                            var groupBoundaries = ['e777', 'e333oh'];
-                            eventGroups = [ [] ];
-                            inProgressContest.events.forEach(function(e) {
-                                eventGroups[eventGroups.length - 1].push(e);
-                                if (groupBoundaries.indexOf(e) !== -1) {
-                                    eventGroups.push([]);
-                                }
-                            });
-                            eventGroups = eventGroups.filter(function(g) { return g.length > 0; });
-                        }
+                        var eventGroups = TriboxContest.groupEvents(inProgressContest && inProgressContest.events);
 
                         if (!(inProgressContest._dummy) && authData) {
                             inProgressContest.events.forEach(function(e) {
