@@ -111,10 +111,10 @@
                       <p class="confirm-actions">
                         <input
                           type="submit"
-                          value="この内容で送信する"
+                          value="{{ submitting ? '送信中…' : 'この内容で送信する' }}"
                           class="btn"
                           style="cursor: pointer"
-                          ng-disabled="!puzzle.type"
+                          ng-disabled="!puzzle.type || submitting"
                         />
                         <a
                           href="/contest/[[cid]]/[[eid]]/{{ resultsData.type }}"
@@ -236,9 +236,10 @@
                       <p>
                         <input
                           type="submit"
-                          value="この内容で送信する"
+                          value="{{ submitting ? '送信中…' : 'この内容で送信する' }}"
                           class="btn"
                           style="cursor: pointer"
+                          ng-disabled="submitting"
                         />
                         <a
                           href="/contest/[[cid]]/[[eid]]/{{ resultsData.type }}"
@@ -530,123 +531,120 @@
                 }
               };
 
+              $scope.submitting = false;
               $scope.submitResult = function () {
-                firebase.auth().onAuthStateChanged(function (authData) {
-                  if (authData) {
-                    if (!$scope.puzzle || !$scope.puzzle.type) {
-                      $scope.error = "使用キューブを選択してください。";
+                if ($scope.submitting) {
+                  return;
+                }
+                $scope.error = null;
+
+                var user = firebase.auth().currentUser;
+                if (!user) {
+                  location.href = "[[ url_for('index') ]]?logout=1";
+                  return;
+                }
+
+                if (!$scope.puzzle || !$scope.puzzle.type) {
+                  $scope.error = "使用キューブを選択してください。";
+                  return;
+                }
+
+                /*
+                各項目で、指定IDがDOM上に存在するかチェックしている。
+                これは $scope の値と実際に選択されている項目のずれを検出する意味を持つ。
+                ng-if が成り立たない <option> はDOM上から消されるからこれがうまくいく。
+                */
+                var puzzle = { type: $scope.puzzle.type };
+                if (PUZZLE_SELECT) {
+                  if ($scope.puzzle.type == "database") {
+                    var option =
+                      puzzleCatalog &&
+                      puzzleCatalog.find($scope.puzzle.product);
+                    if (!option || !option.selectable) {
+                      $scope.error = "キューブを選択してください。";
                       return;
                     }
-
-                    /*
-                    各項目で、指定IDがDOM上に存在するかチェックしている。
-                    これは $scope の値と実際に選択されている項目のずれを検出する意味を持つ。
-                    ng-if が成り立たない <option> はDOM上から消されるからこれがうまくいく。
-                    */
-                    var puzzle = { type: $scope.puzzle.type };
-                    if (PUZZLE_SELECT) {
-                      if ($scope.puzzle.type == "database") {
-                        var option =
-                          puzzleCatalog &&
-                          puzzleCatalog.find($scope.puzzle.product);
-                        if (!option || !option.selectable) {
-                          $scope.error = "キューブを選択してください。";
-                          return;
-                        }
-                        puzzle.product = Number(option.id);
-                      } else if ($scope.puzzle.type != "unknown") {
-                        return;
-                      }
-                    } else if ($scope.puzzle.type == "database") {
-                      if (
-                        !$scope.puzzle.brand ||
-                        document.getElementById(
-                          "brand-" + $scope.puzzle.brand
-                        ) == null ||
-                        parseInt($scope.puzzle.brand) < 0
-                      ) {
-                        $scope.error = "ブランドを選択してください。";
-                        return;
-                      }
-                      if (
-                        !$scope.puzzle.product ||
-                        document.getElementById(
-                          "product-" + $scope.puzzle.product
-                        ) == null ||
-                        parseInt($scope.puzzle.product) < 0
-                      ) {
-                        $scope.error = "キューブを選択してください。";
-                        return;
-                      }
-                      puzzle.brand = parseInt($scope.puzzle.brand);
-                      puzzle.product = parseInt($scope.puzzle.product);
-                    } else if ($scope.puzzle.type == "nodatabase") {
-                      $scope.error = "パズルを選択してください。";
-                      return;
-                    } else if ($scope.puzzle.type == "unknown") {
-                    } else {
-                      return;
-                    }
-
-                    // Calc priority: (record as string) + (best as string)
-                    // The letter '+' forces it to be string
-                    var priority =
-                      toFixedForPriority($scope.result.record) +
-                      "+" +
-                      toFixedForPriority(
-                        $scope.resultsData.details[$scope.result.best].record
-                      );
-
-                    // Save results
-                    contestRef
-                      .child("results")
-                      .child("c[[cid]]")
-                      .child("e[[eid]]")
-                      .child(authData.uid)
-                      .update(
-                        {
-                          endAt: firebase.database.ServerValue.TIMESTAMP,
-                          result: $scope.result,
-                          puzzle: puzzle,
-                        },
-                        function (error) {
-                          if (!error) {
-                            // And set priority
-                            contestRef
-                              .child("results")
-                              .child("c[[cid]]")
-                              .child("e[[eid]]")
-                              .child(authData.uid)
-                              .setPriority(priority, function (error) {
-                                if (!error) {
-                                  // Save last used puzzle
-                                  contestRef
-                                    .child("users")
-                                    .child(authData.uid)
-                                    .child("lastUsedPuzzles")
-                                    .child("e[[eid]]")
-                                    .set(puzzle, function (error) {
-                                      if (!error) {
-                                        console.log("Complete!");
-                                        location.href =
-                                          "/contest/[[cid]]?done=[[eid]]";
-                                      } else {
-                                        console.error(error);
-                                      }
-                                    });
-                                } else {
-                                  console.error(error);
-                                }
-                              });
-                          } else {
-                            console.error(error);
-                          }
-                        }
-                      );
-                  } else {
-                    location.href = "[[ url_for('index') ]]?logout=1";
+                    puzzle.product = Number(option.id);
+                  } else if ($scope.puzzle.type != "unknown") {
+                    return;
                   }
-                }); // onAuthStateChange
+                } else if ($scope.puzzle.type == "database") {
+                  if (
+                    !$scope.puzzle.brand ||
+                    document.getElementById(
+                      "brand-" + $scope.puzzle.brand
+                    ) == null ||
+                    parseInt($scope.puzzle.brand) < 0
+                  ) {
+                    $scope.error = "ブランドを選択してください。";
+                    return;
+                  }
+                  if (
+                    !$scope.puzzle.product ||
+                    document.getElementById(
+                      "product-" + $scope.puzzle.product
+                    ) == null ||
+                    parseInt($scope.puzzle.product) < 0
+                  ) {
+                    $scope.error = "キューブを選択してください。";
+                    return;
+                  }
+                  puzzle.brand = parseInt($scope.puzzle.brand);
+                  puzzle.product = parseInt($scope.puzzle.product);
+                } else if ($scope.puzzle.type == "nodatabase") {
+                  $scope.error = "パズルを選択してください。";
+                  return;
+                } else if ($scope.puzzle.type == "unknown") {
+                } else {
+                  return;
+                }
+
+                // Calc priority: (record as string) + (best as string)
+                // The letter '+' forces it to be string
+                var priority =
+                  toFixedForPriority($scope.result.record) +
+                  "+" +
+                  toFixedForPriority(
+                    $scope.resultsData.details[$scope.result.best].record
+                  );
+
+                var resultRef = contestRef
+                  .child("results")
+                  .child("c[[cid]]")
+                  .child("e[[eid]]")
+                  .child(user.uid);
+
+                $scope.submitting = true;
+                Promise.resolve()
+                  .then(function () {
+                    return resultRef.update({
+                      endAt: firebase.database.ServerValue.TIMESTAMP,
+                      result: $scope.result,
+                      puzzle: puzzle,
+                    });
+                  })
+                  .then(function () {
+                    return resultRef.setPriority(priority);
+                  })
+                  .then(function () {
+                    return contestRef
+                      .child("users")
+                      .child(user.uid)
+                      .child("lastUsedPuzzles")
+                      .child("e[[eid]]")
+                      .set(puzzle);
+                  })
+                  .then(function () {
+                    location.href = "[[ url_for('index') ]]?done=[[eid]]";
+                  })
+                  .catch(function (error) {
+                    console.error(error);
+                    $timeout(function () {
+                      $scope.submitting = false;
+                      $scope.error =
+                        "送信できませんでした。もう一度お試しください。";
+                    });
+                  });
               };
             }); // onAuthStateChange
           },

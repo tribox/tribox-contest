@@ -35,7 +35,7 @@
             <div
               id="modal-overlay"
               class="hide"
-              ng-show="countdown == 0 && (justSuspended || justDone)"
+              ng-show="countdown == 0 && justSuspended"
             ></div>
             <div
               id="modal-suspended"
@@ -48,27 +48,6 @@
               </p>
               <p>
                 <a id="modal-suspended-close" class="modal-close">閉じる</a>
-              </p>
-            </div>
-            <div
-              id="modal-done"
-              class="modal-content hide"
-              ng-show="countdown == 0 && justDone"
-            >
-              <p>
-                <i class="fa fa-check"></i>
-                "{{ justDone }}" の結果送信が完了しました。<br />
-                結果発表まではタイムの公開をお控えください。<br />
-                <a
-                  href="http://twitter.com/share?url=[[ contestUrl ]]%2F%3Fe%3D{{ justDoneEvent }}&text={{ justDoneText }}&related=triboxContest"
-                  class="btn btn-tweet"
-                  target="_blank"
-                >
-                  <i class="fa fa-twitter"></i> Tweet</a
-                >
-              </p>
-              <p>
-                <a id="modal-done-close" class="modal-close">閉じる</a>
               </p>
             </div>
 
@@ -296,9 +275,6 @@
             firebase.auth().onAuthStateChanged(function (authData) {
               $scope.eventsDone = {};
               $scope.justSuspended = null;
-              $scope.justDone = null;
-              $scope.justDoneText = "";
-              $scope.justDoneEvent = "";
 
               $scope.contestIndexLoaded = true;
 
@@ -404,74 +380,6 @@
                   };
                   modalOverlayElem.onclick = closeModalSuspended;
                   modalSuspendedCloseElem.onclick = closeModalSuspended;
-                } else if (vars.done) {
-                  var qe = "e" + vars.done;
-                  $scope.justDoneEvent = vars.done;
-                  contestRef
-                    .child("contests")
-                    .child("c[[ cid ]]")
-                    .once("value", function (snapContest) {
-                      var contest = snapContest.val();
-                      var season = "";
-                      if (contest.season == 1) {
-                        season = "前半期";
-                      } else if (contest.season == 2) {
-                        season = "後半期";
-                      }
-                      contestRef.child("events").once(
-                        "value",
-                        function (snapEvents) {
-                          if (snapEvents.exists() && snapEvents.val()[qe]) {
-                            $timeout(function () {
-                              $scope.justDone = snapEvents.val()[qe].name;
-                              $scope.justDoneText =
-                                snapEvents.val()[qe].name +
-                                " に参加しました！%0a" +
-                                contest.contestName +
-                                "%0a" +
-                                "締め切りは毎週日曜21時です。";
-                              // うまくDOMのサイズが取得できないときがあるので何回か呼ぶ
-                              showModalDone();
-                              for (var delay = 1; delay <= 20; delay++) {
-                                $timeout(showModalDone, delay * 50);
-                              }
-                              for (var delay = 2; delay <= 10; delay++) {
-                                $timeout(showModalDone, delay * 1000);
-                              }
-                            });
-                          }
-                        },
-                        function (error) {
-                          console.error(error);
-                        }
-                      );
-                    });
-
-                  // Modal
-                  var modalOverlayElem =
-                    document.getElementById("modal-overlay");
-                  var modalDoneElem = document.getElementById("modal-done");
-                  var modalDoneCloseElem =
-                    document.getElementById("modal-done-close");
-                  var modalOverlayNgElem = angular.element(modalOverlayElem);
-                  var modalDoneNgElem = angular.element(modalDoneElem);
-                  modalOverlayNgElem.removeClass("hide");
-                  modalDoneNgElem.removeClass("hide");
-                  var showModalDone = function () {
-                    var windowW = window.innerWidth;
-                    var windowH = window.innerHeight;
-                    var modalW = modalDoneElem.offsetWidth;
-                    var modalH = modalDoneElem.offsetHeight;
-                    modalDoneNgElem.css("left", (windowW - modalW) / 2 + "px");
-                    modalDoneNgElem.css("top", (windowH - modalH) / 2 + "px");
-                  };
-                  var closeModalDone = function () {
-                    modalOverlayNgElem.addClass("hide");
-                    modalDoneNgElem.addClass("hide");
-                    history.replaceState("", "", "[[ cid ]]");
-                  };
-                  modalOverlayElem.onclick = closeModalDone;
-                  modalDoneCloseElem.onclick = closeModalDone;
                 }
               }
 
