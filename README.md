@@ -97,6 +97,16 @@ docker compose logs -f scheduler
 docker exec -it tribox-contest-app /bin/bash
 ```
 
+### 検証環境へのデプロイ
+
+URL: https://contest-stg.tribox.com
+
+Firebase: `tribox-contest-dev`
+
+`python-stg` ブランチにマージすると、GitHub Actions が検証環境へ自動でデプロイする。Actionsの画面から手動実行することも可能。
+
+接続先のサーバー、ユーザー名、リポジトリの場所、SSH 鍵は、GitHub の Environment `staging` の Secrets に登録してある。
+
 ### :alarm_clock: 1週間に1回 -- 日曜日午後9時 (JST) 自動実行
 
 #### inProgress 更新

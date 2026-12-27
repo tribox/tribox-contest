@@ -12,6 +12,7 @@ from flask import Flask, make_response, redirect, render_template, request, send
 from src.models.verifying import Verifying
 from src.models.customer import Customer
 from src.models import wmid
+from src import page_meta
 
 
 app = Flask(
@@ -36,6 +37,7 @@ jinja_options.update({
     "comment_end_string": "#]",
 })
 app.jinja_options = jinja_options
+app.jinja_env.filters.update(page_meta.FILTERS)
 
 # この節から 3x3x3 目隠しは Best of 5 (それより前の節は Best of 3)
 BF_BO5_FROM = 2027101
@@ -564,6 +566,18 @@ def user(id):
         firebaseapp_wca_senderid=FIREBASEAPP_WCA_SENDERID,
     )
 
+@app.route("/user/<id>/growth")
+def user_growth(id):
+    # 成長グラフ。マイページ (user.html) に iframe ではめ込む独立したページ
+    return render_template(
+        "usergrowth.html",
+        id=id,
+        contest_name=CONTEST_NAME,
+        firebaseapp_contest=FIREBASEAPP_CONTEST,
+        firebaseapp_contest_apikey=FIREBASEAPP_CONTEST_APIKEY,
+    )
+
+
 @app.route("/forgot")
 def forgot():
     return render_template(
@@ -852,9 +866,14 @@ def setting_unverify():
 ########################################
 @app.route("/demo/timer")
 def demo_timer():
+    # ?event=333oh のように種目を指定できる (既定は 3x3x3)
+    demo_eid = request.args.get("event", "333")
+    if not re.fullmatch(r"[0-9a-z]{3,8}", demo_eid) or demo_eid == "333fm":
+        demo_eid = "333"
     return render_template(
         "contesttimerdemo.html",
         id=id,
+        demo_eid=demo_eid,
         contest_description=CONTEST_DESCRIPTION,
         contest_name=CONTEST_NAME,
         contest_url=CONTEST_URL,

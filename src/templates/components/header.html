@@ -1,4 +1,4 @@
-[% macro print(title='', description='', sitename='', contest_url='', page_url='', event='', user_scalable=True, google_verification='') -%]
+[% macro print(title='', description='', sitename='', contest_url='', page_url='', event='', card='', user_scalable=True, google_verification='') -%]
 
 <meta charset="UTF-8">
 
@@ -30,15 +30,16 @@
     [% else %]
         <meta property="og:title" content="[[ title ]]">
     [% endif %]
-    <meta property="og:image" content="[[ contest_url | trim('/') ]][[ url_for('static', filename='images/tribox-contest-image-og-1600x900.png') ]]">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="1600">
-    <meta property="og:image:height" content="900">
+    [% set og_image = (contest_url | trim('/')) + url_for('static', filename=(card or event) | og_card) %]
+    <meta property="og:image" content="[[ og_image ]]">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="og:site_name" content="[[ sitename ]]">
     <meta property="og:description" content="[[ description ]]">
     <meta property="og:locale" content="ja_JP">
 
-    <meta name="twitter:card" content="summary">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="[[ sitename ]]">
     <meta name="twitter:creator" content="@triboxContest">
     [% if not title %]
@@ -47,11 +48,7 @@
         <meta name="twitter:title" content="[[ title ]]">
     [% endif %]
     <meta name="twitter:description" content="スピードキューブのオンラインコンテスト「トリコン」へようこそ！">
-    [% if event %]
-        <meta name="twitter:image:src" content="[[ contest_url | trim('/') ]][[ url_for('static', filename='images/twitter_card/' + event + '.png') ]]">
-    [% else %]
-        <meta name="twitter:image:src" content="[[ contest_url | trim('/') ]][[ url_for('static', filename='images/tribox-contest-image-twitter-500x500.png') ]]">
-    [% endif %]
+    <meta name="twitter:image" content="[[ og_image ]]">
 
     <link rel="canonical" href="[[ page_url ]]">
 [% endif %]

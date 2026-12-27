@@ -1,0 +1,39 @@
+[#
+  種目の取り違え（片手・目隠し）を防ぐための表示。
+  - pill(eid): タイマー・入力欄の上に出す種目のピル。注意が必要な種目は塗り、それ以外は線。
+  - confirm(eid): 注意が必要な種目で、1本目を始める前に一度だけ出す確認。
+  - is_warn_js(eid): 注意が必要な種目なら true / それ以外は false（JS 用）。
+  表示の可否は scope の eventConfirmPending で切り替える。
+#]
+
+[% macro is_warn(eid) -%]
+[%- if eid.endswith('oh') or eid.endswith('bf') -%]1[%- endif -%]
+[%- endmacro %]
+
+[% macro is_warn_js(eid) -%]
+[%- if is_warn(eid) -%]true[%- else -%]false[%- endif -%]
+[%- endmacro %]
+
+[% macro warn_label(eid) -%]
+[%- if eid.endswith('oh') -%]片手[%- else -%]目隠し[%- endif -%]
+[%- endmacro %]
+
+[% macro pill(eid, extra_class='') -%]
+<div class="event-pill[% if is_warn(eid) %] event-pill-warn[% endif %][% if extra_class %] [[ extra_class ]][% endif %]" ng-show="events['e[[ eid ]]']">
+  <span class="cubing-icon event-[[ eid ]] event-pill-icon"></span>{{ events['e[[ eid ]]'].name }}
+</div>
+[%- endmacro %]
+
+[% macro confirm(eid) -%]
+[% if is_warn(eid) %]
+<div class="event-confirm hide" ng-class="{'hide': !eventConfirmPending}">
+  <div class="event-confirm-box" role="dialog" aria-modal="true">
+    <span class="cubing-icon event-[[ eid ]] event-confirm-icon"></span>
+    <p class="event-confirm-title">{{ events['e[[ eid ]]'].name }}</p>
+    <p class="event-confirm-text">[% if eid.endswith('oh') %]この種目は片手で解きます[% else %]この種目は目隠し状態で解きます[% endif %]</p>
+    <button type="button" class="event-confirm-start" ng-click="eventConfirmAccept()">「[[ warn_label(eid) ]]」を始める</button>
+    <a class="event-confirm-back" href="[[ url_for('index') ]]">種目を選び直す（再開できます）</a>
+  </div>
+</div>
+[% endif %]
+[%- endmacro %]

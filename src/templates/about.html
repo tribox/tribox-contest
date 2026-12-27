@@ -1,4 +1,4 @@
-[% set title = "About" %] [% set page_url = contest_url + 'about' %]
+[% set title = "About" %] [% set page_url = (contest_url | trim("/")) + '/about' %]
 
 <!DOCTYPE html>
 <html lang="ja" ng-app="contestApp">
