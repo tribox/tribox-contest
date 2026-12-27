@@ -1,0 +1,22 @@
+[# 種目の一覧。contest には節のデータが入っている scope の変数名、joinable には参加できる条件の式を渡す #]
+[% macro print(contest, joinable='true') -%]
+<div class="index-event-list">
+    <div class="index-event-section" ng-repeat="group in eventGroups">
+        <a
+            class="index-event-row"
+            ng-class="{'index-event-done': eventsDone[e] == true || !([[ joinable ]])}"
+            ng-repeat="e in group"
+            ng-href="{{ !([[ joinable ]]) ? '' : authData ? ('/contest/' + [[ contest ]].contestId + '/' + (e | removeHead) + ((eventsDone[e] && eventsDone[e] !== true) ? ('/' + eventsDone[e]) : '')) : '[[ url_for('login') ]]' }}"
+        >
+            <span class="index-event-check">
+                <img ng-if="eventsDone[e] == true" class="index-event-check-icon" src="/assets/images/icons/check-circle.png" alt="参加済み" />
+                <i ng-if="eventsDone[e] && eventsDone[e] !== true" class="fa fa-play-circle index-event-resume-icon"></i>
+            </span>
+            <span class="cubing-icon event-{{ e | removeHead }} index-event-icon"></span>
+            <span class="index-event-name">{{ events[e].name }}</span>
+            <span class="index-event-format" ng-class="'index-format-' + events[e].method + (events[e].method == 'best' ? events[e].attempts : '')">{{ {'average':'Avg.','mean':'Mean','best':'Best'}[events[e].method] + ' of ' + events[e].attempts }}</span>
+            <span class="index-event-count" ng-if="[[ joinable ]]"><img class="index-event-count-icon" src="/assets/images/icons/users.png" alt="" /> {{ participants[e] }}</span>
+        </a>
+    </div>
+</div>
+[%- endmacro %]

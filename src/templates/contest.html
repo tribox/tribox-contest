@@ -21,6 +21,8 @@
       media="screen"
       href="[[ url_for('static', filename='stylesheets/contestresult.css') ]]"
     />
+    <link rel="stylesheet" media="screen" href="[[ url_for('static', filename='stylesheets/modal.css') ]]">
+    <link rel="stylesheet" media="screen" href="[[ url_for('static', filename='stylesheets/index.css') ]]">
   </head>
   <body>
     <div class="container">
@@ -122,7 +124,6 @@
                   <i class="em em-tada"></i>
                 </p>
 
-                <p ng-if="countdown == 0">現在開催中のコンテストです。</p>
                 <p class="color-error" ng-if="countdown > 0">
                   このコンテストはまだ開始されていません。
                 </p>
@@ -179,77 +180,12 @@
                 </div>
 
 
-                <table
-                  class="table table-bordered tribox-contest"
-                  ng-if="0 <= countdown"
-                >
-                  <thead>
-                    <tr>
-                      <th>競技種目</th>
-                      <th>計測フォーマット</th>
-                      <th>参加</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr ng-repeat="e in contestData.events">
-                      <td>
-                        <span
-                          class="cubing-icon event-{{ e | removeHead }}"
-                          style="vertical-align: baseline; font-size: 18px"
-                        ></span>
-                        {{ events[e].name }}
-                      </td>
-                      <td>
-                        {{ events[e].method | uppercaseHead }} of {{
-                        events[e].attempts }}
-                      </td>
-                      <td>
-                        <a
-                          class="font-bold"
-                          href="/contest/[[ cid ]]/{{ e | removeHead }}"
-                          ng-if="countdown == 0 && authData != null && eventsDone[e] == false"
-                          ><i class="fa fa-play-circle"></i> 参加する</a
-                        >
-                        <a
-                          class="font-bold color-error"
-                          href="/contest/[[ cid ]]/{{ e | removeHead }}/timer"
-                          ng-if="countdown == 0 && authData != null && eventsDone[e] == 'timer'"
-                          ><i class="fa fa-play-circle"></i> 再開する</a
-                        >
-                        <a
-                          class="font-bold color-error"
-                          href="/contest/[[ cid ]]/{{ e | removeHead }}/form"
-                          ng-if="countdown == 0 && authData != null && eventsDone[e] == 'form'"
-                          ><i class="fa fa-play-circle"></i> 再開する</a
-                        >
-                        <a
-                          class="font-bold color-error"
-                          href="/contest/[[ cid ]]/{{ e | removeHead }}/solution"
-                          ng-if="countdown == 0 && authData != null && eventsDone[e] == 'solution'"
-                          ><i class="fa fa-play-circle"></i> 再開する</a
-                        >
-                        <span
-                          style="color: #ccc"
-                          ng-if="countdown == 0 && authData != null && eventsDone[e] == true"
-                          ><i class="fa fa-check-circle"></i> 参加済みです</span
-                        >
-                        <a
-                          href="[[ url_for('login') ]]"
-                          ng-if="countdown == 0 && authData == null"
-                          ><i class="fa fa-sign-in"></i>
-                          ログインして参加してください</a
-                        >
-                        <span ng-if="countdown != 0"
-                          ><i class="fa fa-ban"></i>
-                          現在このコンテストには参加できません</span
-                        >
-                        <span ng-show="countdown == 0"
-                          >({{ participants[e] }}名参加済)</span
-                        >
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                <div class="index-contest-card" ng-if="0 <= countdown">
+                  <div class="index-contest-title">{{ contestData.contestName.replace('tribox Contest ', '') }}{{ countdown == 0 ? ' 開催中！' : '' }}</div>
+                  <div class="index-contest-deadline">{{ contestData.endAt | toDeadline }} 締め切り</div>
+                  [% import "components/eventlist.html" as eventlist %]
+                  [[ eventlist.print(contest="contestData", joinable="countdown == 0") ]]
+                </div>
 
                 <div
                   ng-if="(countdown < 0) && (contestData.resultsStatus == 'public' || usersecretData.isAdmin)"
@@ -353,6 +289,10 @@
           "$scope",
           "$timeout",
           function ($scope, $timeout) {
+            $scope.$watch("contestData.events", function (eventIds) {
+              $scope.eventGroups = TriboxContest.groupEvents(eventIds);
+            });
+
             firebase.auth().onAuthStateChanged(function (authData) {
               $scope.eventsDone = {};
               $scope.justSuspended = null;

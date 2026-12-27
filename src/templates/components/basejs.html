@@ -79,6 +79,19 @@
         return Events;
     };
 
+    // 種目を表示グループに分割する (7x7x7 と 3x3x3片手 の後で区切る)
+    TriboxContest.groupEvents = function(eventIds) {
+        var boundaries = ['e777', 'e333oh'];
+        var groups = [ [] ];
+        (eventIds || []).forEach(function(e) {
+            groups[groups.length - 1].push(e);
+            if (boundaries.indexOf(e) !== -1) {
+                groups.push([]);
+            }
+        });
+        return groups.filter(function(g) { return g.length > 0; });
+    };
+
     // Details を整形する
     TriboxContest.formatDetails = function(results, e, Events) {
         // Work around: detailsがundefinedの場合は空文字列を返す
