@@ -9,6 +9,9 @@
  *   node contestmanager/seed-dev.js --clean --write    シードユーザーとその記録を削除する
  *   --key=<path>    サービスアカウントの秘密鍵 (既定は secret/serviceAccountKey.dev.json)
  *
+ * 環境変数 SEED_EMAIL と SEED_PASSWORD (12文字以上) を渡すと、シードユーザーでログインできるようにする。
+ * SEED_EMAIL が foo@example.com なら、foo+seed01@example.com から順に割り当てる。
+ *
  * シードユーザー以外の記録がある節・種目には書き込まない。
  * 足りない節とスクランブルは作るが、既存のものは上書きしない。これらは --clean でも残る。
  */
@@ -36,7 +39,27 @@ var USERS = [
     { name: 'Test Lemon', organization: '', speed: 2.1, rate: 0.7 },
     { name: 'テスト とても長い表示名の表示確認用ユーザーのパイナップル', organization: '所属もとても長いシードユーザーの表示確認用サークル', speed: 2.5, rate: 0.6 },
     { name: 'テスト すいか', organization: 'シード小学校', speed: 3.0, rate: 0.5 },
-    { name: 'テスト メロン', organization: '', speed: 4.0, rate: 0.35 }
+    { name: 'テスト メロン', organization: '', speed: 4.0, rate: 0.35 },
+    { name: 'テスト さくらんぼ', organization: 'シード大学', speed: 1.05, rate: 0.95 },
+    { name: 'テスト ぶどう', organization: '', speed: 1.15, rate: 0.9 },
+    { name: 'Test Peach', organization: 'Seed Cubing Club', speed: 1.2, rate: 0.9 },
+    { name: 'テスト キウイ', organization: 'シード高校', speed: 1.3, rate: 0.85 },
+    { name: 'テスト バナナ', organization: '', speed: 1.35, rate: 0.85 },
+    { name: 'テスト マンゴー', organization: 'シード大学', speed: 1.45, rate: 0.85 },
+    { name: 'Test Orange', organization: '', speed: 1.5, rate: 0.8 },
+    { name: 'テスト ゆず', organization: 'シード高校', speed: 1.55, rate: 0.8 },
+    { name: 'テスト かき', organization: '', speed: 1.7, rate: 0.8 },
+    { name: 'テスト びわ', organization: 'シード中学校', speed: 1.75, rate: 0.75 },
+    { name: 'Test Cherry', organization: 'Seed Cubing Club', speed: 1.9, rate: 0.75 },
+    { name: 'テスト すもも', organization: '', speed: 2.0, rate: 0.75 },
+    { name: 'テスト あんず', organization: 'シード小学校', speed: 2.2, rate: 0.7 },
+    { name: 'テスト いちじく', organization: '', speed: 2.3, rate: 0.7 },
+    { name: 'Test Lime', organization: '', speed: 2.4, rate: 0.65 },
+    { name: 'テスト ざくろ', organization: 'シード中学校', speed: 2.6, rate: 0.65 },
+    { name: 'テスト ライチ', organization: '', speed: 2.8, rate: 0.6 },
+    { name: 'テスト かりん', organization: 'シード小学校', speed: 3.2, rate: 0.55 },
+    { name: 'Test Berry', organization: '', speed: 3.5, rate: 0.5 },
+    { name: 'テスト ココナッツ', organization: '', speed: 5.0, rate: 0.4 }
 ].map(function(u, i) {
     var no = ('0' + (i + 1)).slice(-2);
     return Object.assign({ uid: 'seed-user-' + no, username: 'seed_user' + no }, u);
@@ -496,6 +519,52 @@ var buildCleanPlan = function(state) {
 
 
 // ================================================================
+// ログイン用のアカウント (Firebase Authentication)
+
+// 環境変数がどちらもなければ null
+var createAccounts = function(email, password) {
+    if (!email && !password) {
+        return null;
+    }
+    if (!/^[^@\s+]+@[^@\s]+$/.test(email || '')) {
+        throw new Error('SEED_EMAIL には + を含まないメールアドレスを指定してください。');
+    }
+    if ((password || '').length < 12) {
+        throw new Error('SEED_PASSWORD は12文字以上にしてください。');
+    }
+    var parts = email.split('@');
+    return USERS.map(function(u) {
+        return {
+            uid: u.uid,
+            email: parts[0] + '+seed' + u.uid.slice(-2) + '@' + parts[1],
+            password: password
+        };
+    });
+};
+
+var saveAccounts = async function(auth, accounts) {
+    for (var account of accounts) {
+        var props = { email: account.email, password: account.password };
+        try {
+            await auth.updateUser(account.uid, props);
+        } catch (e) {
+            if (e.code !== 'auth/user-not-found') {
+                throw e;
+            }
+            await auth.createUser(Object.assign({ uid: account.uid }, props));
+        }
+    }
+};
+
+var deleteAccounts = async function(auth) {
+    var res = await auth.deleteUsers(SEED_UIDS);
+    if (res.failureCount) {
+        throw new Error('ログイン用のアカウントを削除できませんでした: ' + res.failureCount + '件');
+    }
+};
+
+
+// ================================================================
 
 var connect = function(keyPath) {
     var serviceAccount;
@@ -512,7 +581,7 @@ var connect = function(keyPath) {
         credential: admin.credential.cert(serviceAccount),
         databaseURL: 'https://' + PROJECT_ID + '.firebaseio.com'
     });
-    return admin.database().ref();
+    return admin;
 };
 
 var main = async function() {
@@ -530,7 +599,9 @@ var main = async function() {
         }
     });
 
-    var ref = connect(keyPath);
+    var accounts = clean ? null : createAccounts(process.env.SEED_EMAIL, process.env.SEED_PASSWORD);
+    var admin = connect(keyPath);
+    var ref = admin.database().ref();
     var read = async function(p) {
         return (await ref.child(p).once('value')).val();
     };
@@ -564,6 +635,9 @@ var main = async function() {
 
     console.log('接続先: ' + PROJECT_ID);
     console.log(plan.stats);
+    if (!clean) {
+        console.log('ログイン用のアカウント: ' + (accounts ? accounts.length + '件' : 'なし'));
+    }
     if (!write) {
         console.log('書き込んでいません。実行するには --write を付けてください。');
         return;
@@ -572,6 +646,11 @@ var main = async function() {
         if (Object.keys(update).length) {
             await ref.update(update);
         }
+    }
+    if (clean) {
+        await deleteAccounts(admin.auth());
+    } else if (accounts) {
+        await saveAccounts(admin.auth(), accounts);
     }
     console.log(clean ? '削除しました。' : '書き込みました。');
 };
@@ -587,5 +666,8 @@ if (require.main === module) {
 
 exports.buildPlan = buildPlan;
 exports.buildCleanPlan = buildCleanPlan;
+exports.createAccounts = createAccounts;
+exports.saveAccounts = saveAccounts;
+exports.deleteAccounts = deleteAccounts;
 exports.calcResult = calcResult;
 exports.targetContests = targetContests;
