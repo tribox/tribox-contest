@@ -193,13 +193,19 @@ rm -rf 201901
 
 一応、シーズン開始の少し前に実行する想定だが、いつやっても大丈夫。
 
-まず、別のシェルもしくは別のホストでtnoodleを立ち上げる。
+まず、`contestmanager/config.js` の `TNOODLE_HOST` に設定したサーバーで TNoodle v1.3.1 を立ち上げる。`create-season.js` と `generate-fmcimages.js` はこのバージョンの API を使う。
 ```bash
 java -jar TNoodle-WCA-1.3.1.jar --nobrowser --noiconbar
 ```
 
-2027年前半期 (20271) を作成する前に一度だけ、3x3x3 目隠しの試技数を 5 に変更する。先に `src/` をデプロイしておくこと（それより前の節は `src/app.py` の `BF_BO5_FROM` により 3 回のまま扱われる）。
+2027年前半期 (20271) を作成する前に、次の準備を一度だけ行う。先に `src/` をデプロイしておくこと。
+
+`contestmanager/config.js` の `NUM_LOTTERY_EVENT` に `'efto': 6` を追加する。
+
+FTO を追加し、種目の並び順を設定して、3x3x3 目隠しの試技数を 5 に変更する。それより前の節の 3x3x3 目隠しは `src/app.py` の `BF_BO5_FROM` により 3 回のまま扱われる。
 ```bash
+node contestmanager/add-fto.js
+node contestmanager/set-eventspriorities.js
 node contestmanager/set-bf-bo5.js
 ```
 
@@ -209,6 +215,8 @@ node contestmanager/set-bf-bo5.js
 node --max-old-space-size=3000 contestmanager/create-season.js 20162
 node --max-old-space-size=3000 contestmanager/generate-fmcimages.js -s 20162
 ```
+`generate-fmcimages.js` はアプリを動かしているサーバーで実行する。画像は実行したサーバーの `src/public/333fm/` に保存される。
+
 ※ `create-season.js` の中でresultsのスナップショットを取得するので `--max-old-space-size` でヒープサイズを上げておく必要がある（根本を直したい）。
 
 また、`app/views/index.scala.html` と `app/views/user.scala.html` と `app/views/ranking.scala.html` を変更して、シーズンリンク用のボタンを付ける。
