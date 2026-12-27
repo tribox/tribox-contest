@@ -201,6 +201,7 @@ target
 # FMC images
 /public/333fm/*.png
 /src/public/333fm/*.png
+/src/public/333fm/*.svg
 
 # Backup
 /backup/*.json

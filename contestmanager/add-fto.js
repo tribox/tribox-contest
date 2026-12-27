@@ -2,7 +2,7 @@
  * add-fto.js
  *
  * イベントに FTO を追加する。
- * スクランブルは TNoodle で生成できないため、create-season.js の後に import-scrambles.js で投入する。
+ * スクランブルの生成には TNoodle v1.3.0 以降が必要。
  */
 
 var contestRef = require('./contestref.js').ref;

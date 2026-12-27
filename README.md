@@ -11,7 +11,7 @@ URL: https://contest.tribox.com/
 * Docker
 * Docker Compose
 * Node.js v20
-* [TNoodle](https://github.com/cubing/tnoodle) v0.14.0
+* [TNoodle](https://github.com/thewca/tnoodle) v1.3.1
 * [Sarumawashi](https://github.com/kotarot/Sarumawashi)
 * wca-importer
 * [PHPMailer](https://github.com/PHPMailer/PHPMailer) is needed in the `contestmanager` directory.
@@ -185,9 +185,7 @@ rm -rf 201901
 
 まず、別のシェルもしくは別のホストでtnoodleを立ち上げる。
 ```bash
-cd /path/to/tnoodle
-./tmt make dist -p wca  # これはビルドコマンドなので不必要なら省略
-java -jar wca/dist/TNoodle-WCA.jar  # TNoodle起動
+java -jar TNoodle-WCA-1.3.1.jar --nobrowser --noiconbar
 ```
 
 スクランブルデータ生成して、firebaseデータベースに書き込む。
@@ -197,14 +195,6 @@ node --max-old-space-size=3000 contestmanager/create-season.js 20162
 node --max-old-space-size=3000 contestmanager/generate-fmcimages.js -s 20162
 ```
 ※ `create-season.js` の中でresultsのスナップショットを取得するので `--max-old-space-size` でヒープサイズを上げておく必要がある（根本を直したい）。
-
-FTO のスクランブルは TNoodle で生成できないため、別途生成したものを `create-season.js` の**後に**投入する（先に投入すると `create-season.js` が他の競技のスクランブルを生成しない）。
-ファイルは1行に1スクランブルで、行数は「節数 × 5」ちょうどにする。シーズン内のコンテストに先頭から5個ずつ割り当てられる。
-```bash
-node contestmanager/import-scrambles.js efto 20162 fto.txt          # dry-run で割り当てを確認
-node contestmanager/import-scrambles.js efto 20162 fto.txt --apply  # 書き込み
-node contestmanager/import-scrambles.js efto 20162 --check          # 未投入のコンテストがないか確認
-```
 
 また、`app/views/index.scala.html` と `app/views/user.scala.html` と `app/views/ranking.scala.html` を変更して、シーズンリンク用のボタンを付ける。
 

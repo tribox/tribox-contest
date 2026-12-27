@@ -109,8 +109,7 @@ var checkWinners = function() {
             }
         });
 
-        // シーズン中に一度も開催していない競技は入賞者を出さない。
-        // 新しく足した競技（FTO など）が events にあるだけで、全員 0 ポイントのまま 3 人が入賞扱いになるのを防ぐ
+        // シーズン中に一度も開催していない競技は、全員 0 ポイントのまま 3 人が入賞扱いになるので除く
         var heldEvents = {};
         Object.keys(targetContests).forEach(function(contestId) {
             (targetContests[contestId].events || []).forEach(function(eventId) {

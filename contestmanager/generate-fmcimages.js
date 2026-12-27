@@ -46,7 +46,7 @@ var getScrambles = function() {
         // ```
         // というスクランブルの展開図の画像は
         // ```
-        // http://localhost:2014/view/333.png?scramble=R%27%20U%27%20F%20U2%20F2%20L2%20F2%20D%27%20F2%20D2%20B2%20D%20F%27%20D%27%20L%27%20R2%20F%20D2%20B%20L2%20F2%20U%20R%27%20U%27%20F
+        // http://localhost:2014/api/v0/view/333/svg?scramble=R%27%20U%27%20F%20U2%20F2%20L2%20F2%20D%27%20F2%20D2%20B2%20D%20F%27%20D%27%20L%27%20R2%20F%20D2%20B%20L2%20F2%20U%20R%27%20U%27%20F
         // ```
         // で得られる。
         var countContests = 0;
@@ -54,15 +54,14 @@ var getScrambles = function() {
             if (contestId.slice(1, 6) == targetSeason) {
                 var scramble = Scrambles[contestId]['e333fm'][0];
                 var scrambleEscaped = scramble.replace(/'/g, '%27').replace(/ /g, '%20');
-                var scrambleId = nanoidCustom();
-                var savePath = Config.PATH_TO_CONTEST + '/src/public/333fm/' + scrambleId + '.png';
+                var scrambleId = nanoidCustom() + '.svg';
+                var savePath = Config.PATH_TO_CONTEST + '/src/public/333fm/' + scrambleId;
 
-                // TNoodle でスクランブル画像を生成して取得
-                var url = 'http://' + Config.TNOODLE_HOST + ':2014/view/333.png?scramble=' + scrambleEscaped;
+                // TNoodle でスクランブル画像を生成して取得。v1.3.1 は PNG を出力できないため SVG を使う
+                var url = 'http://' + Config.TNOODLE_HOST + ':2014/api/v0/view/333/svg?scramble=' + scrambleEscaped;
                 var options = {
                     'url': url,
                     'method': 'GET',
-                    'headers': { 'Content-Type': 'image/png' },
                     'encoding': null
                 };
                 request(options, function(error, response, body) {

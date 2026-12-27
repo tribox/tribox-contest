@@ -51,7 +51,7 @@ var countParticipants = function() {
                 var counts = {};
                 async.each(Object.keys(Events), function(eid, next) {
                     counts[eid] = 0;
-                    // まだ誰も記録を出していない競技は results に枝が無い（FTO を足した直後など）
+                    // FTO を足した直後のように、まだ誰も記録を出していない競技は results に枝がない
                     var eventResults = (Results && Results[eid]) || {};
                     Object.keys(eventResults).forEach(function(uid) {
                         if (eventResults[uid].endAt) {

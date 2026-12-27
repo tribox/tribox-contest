@@ -244,7 +244,7 @@ CONFIRM_EVENT_CATEGORY = {
     "skewb": 528,
     "sq1": 113,
     "clock": 544,
-    "fto": None,  # TODO: tribox ストアの FTO カテゴリIDを設定する
+    "fto": None,
 }
 
 CONFIRM_CUBES_SQL = """

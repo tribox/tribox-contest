@@ -39,9 +39,6 @@ exports.CONSUMER_SECRET     = 'xxxxxxxx';
 exports.ACCESS_TOKEN        = 'xxxxxxxx';
 exports.ACCESS_TOKEN_SECRET = 'xxxxxxxx';
 
-// スクランブル用のシード値
-exports.SEED = 'xxxxxxxx';
-
 // TNoodleサーバー
 exports.TNOODLE_HOST = 'localhost';
 

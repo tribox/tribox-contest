@@ -16,9 +16,6 @@ var contestRef = require('./contestref.js').ref;
 // デフォルトの競技
 var EventsDefault = ['e333', 'e222', 'e444', 'e555', 'e666', 'e777', 'e333bf', 'e333fm', 'e333oh', 'eminx', 'epyram', 'eskewb', 'esq1', 'eclock', 'efto'];
 
-// TNoodle で生成できない競技 (import-scrambles.js で別途投入する)
-var EventsExternalScramble = ['efto'];
-
 
 var usage = function() {
     console.error('Usage: node create-season.js 20161');
@@ -113,39 +110,36 @@ contestRef.child('events').once('value', function(snap) {
         async.eachSeries(contestsIndexes, function(contestId, next) {
             var contest = contests[contestId];
 
-            var url = 'http://' + Config.TNOODLE_HOST + ':2014/scramble/.json?seed=' + contestId + Config.SEED;
-            contest.events.forEach(function(eventId) {
-                if (EventsExternalScramble.indexOf(eventId) !== -1) {
-                    return;
-                }
-                url += '&' + eventId + '=' + Events[eventId].scramblePuzzle + '*' + Events[eventId].attempts;
-            });
             console.log('Creating scrambles for ' + contestId + ' ...');
-            console.log('  ' + url);
 
-            var options = {
-                'url': url,
-                'method': 'GET',
-                'headers': { 'Content-Type': 'application/json' },
-                'json': true
-            };
-
-            // TNoodle でスクランブルを生成して取得
-            request(options, function(error, response, body) {
-                if (!error && response.statusCode == 200) {
-                    scrambles[contestId] = {};
-                    scramblesIndexes.push(contestId);
-                    body.forEach(function(result) {
-                        var _title = result.title;
-                        var _scrambles = result.scrambles;
-                        scrambles[contestId][_title] = _scrambles;
-                    });
-                    console.log('done for ' + contestId);
-                    next();
-                } else {
-                    console.error(error);
+            // TNoodle でスクランブルを競技ごとに生成して取得
+            async.mapSeries(contest.events, function(eventId, nextEvent) {
+                var event = Events[eventId];
+                var options = {
+                    'url': 'http://' + Config.TNOODLE_HOST + ':2014/api/v0/scramble/' + event.scramblePuzzle + '?numScrambles=' + event.attempts,
+                    'method': 'GET',
+                    'json': true
+                };
+                request(options, function(error, response, body) {
+                    if (error) {
+                        nextEvent(error);
+                    } else if (response.statusCode != 200 || !Array.isArray(body) || body.length !== event.attempts) {
+                        nextEvent(new Error('Invalid response from TNoodle: ' + options.url));
+                    } else {
+                        nextEvent(null, body);
+                    }
+                });
+            }, function(err, results) {
+                if (err) {
+                    console.error(err);
                     process.exit(1);
                 }
+                scrambles[contestId] = {};
+                contest.events.forEach(function(eventId, i) {
+                    scrambles[contestId][eventId] = results[i];
+                });
+                console.log('done for ' + contestId);
+                next();
             });
 
         }, function(err) {
