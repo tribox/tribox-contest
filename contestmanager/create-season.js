@@ -71,6 +71,14 @@ contestRef.child('events').once('value', function(snap) {
         beginDate++;
     }
 
+    var missingEvents = EventsDefault.filter(function(eventId) {
+        return !Events || !Events[eventId];
+    });
+    if (missingEvents.length > 0) {
+        console.error('Events are not registered: ' + missingEvents.join(', '));
+        process.exit(1);
+    }
+
     // コンテストデータ
     var contests = {};
     var contestsIndexes = [];

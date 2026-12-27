@@ -65,12 +65,19 @@ var getScrambles = function() {
                     'encoding': null
                 };
                 request(options, function(error, response, body) {
-                    if (!error && response.statusCode == 200) {
-                        fs.writeFileSync(savePath, body, 'binary');
-                    } else {
+                    if (error) {
                         console.error(error);
                         process.exit(1);
                     }
+                    var contentType = response.headers['content-type'] || '';
+                    if (response.statusCode != 200 || contentType.indexOf('image/svg+xml') !== 0) {
+                        console.error('Invalid response from TNoodle: ' + url);
+                        process.exit(1);
+                    }
+                    fs.writeFileSync(savePath, body, 'binary');
+
+                    // スクランブル画像のパスを保存
+                    contestRef.child('scramblesimg').child(contestId).child('e333fm').set([scrambleId]);
                 });
 
                 console.log(contestId);
@@ -78,9 +85,6 @@ var getScrambles = function() {
                 console.log(scrambleEscaped);
                 console.log(scrambleId);
                 console.log(savePath);
-
-                // スクランブル画像のパスを保存
-                contestRef.child('scramblesimg').child(contestId).child('e333fm').set([scrambleId]);
 
                 countContests++;
             }
