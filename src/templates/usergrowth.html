@@ -18,7 +18,7 @@
 </head>
 <body>
 <script>if (new URLSearchParams(location.search).get('static') === '1') document.body.classList.add('static');
-if (new URLSearchParams(location.search).get('embed') === '1') { document.body.classList.add('embed'); if (new URLSearchParams(location.search).get('card') === '1') document.body.classList.add('keepcard'); document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';   // 埋め込みの中ではスクロールさせない（高さは親が合わせる）
+if (new URLSearchParams(location.search).get('embed') === '1') { document.body.classList.add('embed'); if (new URLSearchParams(location.search).get('card') === '1') document.body.classList.add('keepcard'); document.documentElement.style.overflow = 'hidden';   // 埋め込みの中ではスクロールさせない（高さは親が合わせる）。body にも付けると、カードより下に出たメニューが切れる
   // 親のページに高さを知らせる。中身の下端（開いているメニューがカードより下に出ていればその下端）＋下の余白。
   // ページ全体の高さ（scrollHeight）は窓の高さより小さくならないので使わない（中身が縮んでも窓が縮まず、下に空きができる）
   const reportH = () => { const w = document.querySelector('.wrap'); if (!w) return;

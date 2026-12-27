@@ -148,7 +148,16 @@ const cubeLogoTag = c => { const L = c && c.logo && LOGO_DATA[c.logo]; return L 
 const EV_LABEL = { e333bf: '3x3x3 Blindfolded', e333fm: 'FMC', e333oh: '3x3x3 One-Handed' };
 const evLabel = (eid, name) => EV_LABEL[eid] || String(name).replace(/(\d)\s*×\s*(?=\d)/g, '$1x');
 if (qs.get('title') === 'grad' && document.querySelector('.title2')) document.querySelector('.title2').classList.add('grad');
-let CONTESTS = {}, EVENTS = {};
+let CONTESTS = {}, EVENTS = {}, LOADED = false;
+// 「ユーザID #種目名」が長いときは、歯車を押し出さないように文字を小さくする。それでも入らなければ折り返す
+function fitTitle() {
+  const head = document.querySelector('.head'), t = document.querySelector('.title2'), gear = document.querySelector('.gear-wrap');
+  if (!head || !t || !head.clientWidth || qs.get('t2size')) return;
+  const room = head.clientWidth - (gear ? gear.offsetWidth + 16 : 0);
+  t.classList.remove('wrap2'); let s = 20; head.style.setProperty('--t2size', s + 'px');
+  while (s > 14 && t.offsetWidth > room) head.style.setProperty('--t2size', --s + 'px');
+  t.classList.toggle('wrap2', t.offsetWidth > room);
+}
 // ある人のこの種目の記録を、節の一覧から読む（本人もライバルも同じ）
 // 一度読んだものを、このタブを開いているあいだだけ覚えておく（sessionStorage。1時間で読み直す）。
 // 種目を切り替えるたびに同じものを読み直さないため。置けなかったとき（容量など）は、覚えずに毎回読むだけ
@@ -224,6 +233,7 @@ async function load() {
     if (!qs.get('event') && !lastEvent && ks.length) { const best = ks.slice().sort((a, b) => cnt['e' + b] - cnt['e' + a])[0]; if ('e' + best !== EID) { goEvent(best); return; } } }
   $('who').textContent = USER;
   $('evname').textContent = '#' + evLabel(EID, events[EID] ? events[EID].name : EID);
+  fitTitle();
   if (events[EID]) { const ev = events[EID], n = ev.attempts || 5;
     AVG_LABEL = ev.method === 'mean' ? 'Mo' + n : ev.method === 'best' ? 'Bo' + n : 'Ao' + n;
     AVG_FULL = (ev.method === 'mean' ? 'Mean' : ev.method === 'best' ? 'Best' : 'Average') + ' of ' + n;
@@ -261,17 +271,11 @@ async function load() {
   $('evicon').className = 'cubing-icon event-' + EID.slice(1);
   const now = Date.now();
   let cids = Object.keys(hist).filter(c => hist[c][EID]);
-  let via = '参加履歴から';
-  if (!cids.length) {   // 参加履歴がない人は、終わった節を全部見に行く（遅い）
-    cids = Object.keys(contests).filter(c => contests[c].endAt < now);
-    via = '全部の節から';
-  }
+  const via = '参加履歴から';
   cids = cids.filter(c => contests[c] && contests[c].endAt < now).sort();
   CONTESTS = contests;
-  const t0 = performance.now();
   const rows = await fetchRows(uid, cids, (done) => { $('status').textContent = `読み込み中… ${done} / ${cids.length} 節（${via}）`; });
-  const sec = ((performance.now() - t0) / 1000).toFixed(1);
-  $('status').textContent = `${rows.length} 節ぶん（${via} ${cids.length} 節を確認、${sec} 秒）`;
+  $('status').textContent = '';
   return rows;
 }
 
@@ -599,7 +603,8 @@ function wipe(el, redraw) {
 function draw(animate) {
   if (IMG_PREVIEW && !IMG_BUSY) schedulePreview();   // 確認用ページ：描き直すたびに画像も作り直す
   const el = $('chart');
-  if (!ROWS.length) { el.innerHTML = ''; return; }
+  document.body.classList.toggle('norows', LOADED && !ROWS.length);   // 記録がない人には、操作の段などを出さずにひとことだけ
+  if (!ROWS.length) { el.innerHTML = LOADED ? '<p class="norows-msg">まだ記録がありません</p>' : ''; return; }
   const all = ROWS;
   const ext = d3.extent(all, d => d.date);
   // 参加が1節だけ（または数節で期間がごく短い）とき：期間の幅がゼロだと横軸・年月の帯・全期間の帯が作れないので、前後に広げて4週間ぶんの幅をとる
@@ -644,7 +649,8 @@ function draw(animate) {
     grad.append('stop').attr('offset', 1).attr('stop-color', 'var(--color-brand-2)');
 
     const PADX = +(qs.get('padx') || 16);   // いちばん左の点とグラフの左端のあいだ（px）
-    const PADR = +(qs.get('padr') || 16);   // 右の余白。PB の名札はこの外（カードの余白）まではみ出してよい
+    const CARDP = parseFloat(getComputedStyle(document.querySelector('.card')).paddingRight) || 0;
+    const PADR = +(qs.get('padr') || (showPB ? Math.max(16, 36 - CARDP) : 16));   // 右の余白。PB の名札はこの外（カードの余白）まではみ出してよい。余白が狭いスマホでは、カードの外に出ない分だけ広げる
     const x = d3.scaleTime().domain([a, b]).range([m.l + PADX, W - m.r - PADR]);
     // 縦の範囲：「枠に収める」を選んだもの（表示しているものだけ）が全部入るように
     let vals = [];
@@ -956,7 +962,8 @@ function draw(animate) {
       const num = fmt(cur.v), nw = measure(num, 11, true);
       // 数値は文字だけ（太字、白いふちで点や線と重なっても読める）。オフは名札がないので右端まで、オンは名札の手前まで使う
       const fits = inView && (showPB ? tagX - x0 >= nw + 6 : room >= nw);
-      if (fits) halo(tags.append('text').attr('x', x0).attr('y', freeY(cy)).attr('dy', '0.35em')
+      const left = !fits && inView && cx - DOT_R - 6 - nw > m.l;   // 右に置けないとき（いちばん新しい節が自己ベストなど）は、点の左に出す
+      if (fits || left) halo(tags.append('text').attr('x', left ? cx - DOT_R - 6 : x0).attr('text-anchor', left ? 'end' : null).attr('y', freeY(cy)).attr('dy', '0.35em')
         .attr('font-size', 11).attr('font-weight', 'bold').attr('fill', solid)).text(num);
       // オン：右端の名札はいつも同じ場所に
       if (showPB && !SINGLE_ONLY) halo(tags.append('text').attr('x', tagX).attr('y', cy).attr('dy', '0.35em').attr('font-size', 11).attr('fill', solid)).text(name);
@@ -1103,7 +1110,7 @@ $('showSm').onclick = () => { showSm = !showSm; $('showSm').classList.toggle('on
 $('showLine').classList.toggle('on', showLine);
 $('showLine').onclick = () => { showLine = !showLine; $('showLine').classList.toggle('on', showLine); draw(); };
 $('showDots').onclick = () => { showDots = !showDots; $('showDots').classList.toggle('on', showDots); draw(); };
-window.addEventListener('resize', () => draw());   // 画面の幅が変わったら描き直す（アニメーションなし）
+window.addEventListener('resize', () => { fitTitle(); draw(); });   // 画面の幅が変わったら描き直す（アニメーションなし）
 $('gearBtn').onclick = ev => { ev.stopPropagation(); $('gearPop').classList.toggle('hide'); };
 document.addEventListener('click', ev => { if (ev.target.isConnected && !ev.target.closest('.gear-wrap')) $('gearPop').classList.add('hide'); });   // 中身を描き直して外れた要素は「外側」と数えない
 $('startSel').onchange = () => {
@@ -1580,8 +1587,9 @@ async function makeImage() {
     .text(periodLabel(range[0], range[1]));
   // グラフ（PB の名札が右にはみ出すぶん、少し広めに切り取る）
   const vbW = geom.W + 28, cw = IMG_W - PAD * 2 + 10, ch = cw * geom.bottom / vbW;
-  chart.setAttribute('x', PAD - 14); chart.setAttribute('y', HEAD); chart.setAttribute('width', cw); chart.setAttribute('height', ch);
-  chart.setAttribute('viewBox', `0 0 ${vbW} ${geom.bottom}`); chart.setAttribute('preserveAspectRatio', 'xMinYMin meet');
+  const VL = 10, vk = cw / vbW;   // 左も少し広めに切り取る（「3:00.00」のような長い目盛りの1文字目が切れないように）。グラフの位置と大きさは変わらない
+  chart.setAttribute('x', PAD - 14 - VL * vk); chart.setAttribute('y', HEAD); chart.setAttribute('width', cw + VL * vk); chart.setAttribute('height', ch);
+  chart.setAttribute('viewBox', `${-VL} 0 ${vbW + VL} ${geom.bottom}`); chart.setAttribute('preserveAspectRatio', 'xMinYMin meet');
   svg.appendChild(chart);
   // 凡例（画面の凡例をそのまま写す。見本の形は SVG で描き直す）。
   // 主役はグラフなので小さく控えめに。点（Average・Single・DNF）と線や帯のあいだに細い区切りを入れて1行に並べ、
@@ -1699,7 +1707,7 @@ $('yfixOn').onchange = () => { if ($('yfixOn').checked) readYfix(); else { YFIX 
 $('gearBtn').addEventListener('click', syncYfix);
 // 最後に押した期間ボタンを開いたときに選ぶ（押せないものなら全期間に）
 { const v = loadRange(); if (v != null) { rangeMonths = v; document.querySelectorAll('#ranges .btn').forEach(bt => bt.classList.toggle('on', +bt.dataset.m === v)); } }
-load().then(r => { ALL = r || []; if (SIM) ALL = simBf(ALL); buildStartOptions(); applyStart(); draw(); document.querySelector('.card').style.minHeight = '';
+load().then(r => { ALL = r || []; LOADED = !!r; if (SIM) ALL = simBf(ALL); buildStartOptions(); applyStart(); draw(); document.querySelector('.card').style.minHeight = '';
   (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => prefetchOthers());
   if (!SIM) prepCubes(ALL).then(() => { applyStart(); draw(); }, e => console.error(e));   // ROWS は ALL の写しなので作り直す
   if (DUMMY) makeDummies(); else { shownRivals().forEach(startRival); RIVALS.filter(r => r.hidden).forEach(rv => refreshNames(rv).then(syncCmp, () => {})); } if (BANDSET.mode !== 'none') ensureBand(); }).catch(e => { $('status').textContent = 'エラー: ' + e.message; console.error(e); });

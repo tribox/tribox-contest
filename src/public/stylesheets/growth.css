@@ -53,6 +53,10 @@
   .head .cubing-icon { background: var(--gradient-brand-vertical); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .title2 { font-size: var(--t2size, 20px); font-weight: var(--tw, 400); line-height: 1.2; white-space: nowrap; color: var(--title-ink, #555); display: inline-block; }
   body { --title-ink: #555; } body.dark { --title-ink: #b7bcc1; }   /* 2026-12-02：画像の見出しと同じ単色のグレー（画面で画像の見え方を確かめられるように）。&title=grad で前のグラデーション */
+  .title-box { min-width: 0; }
+  .title2.wrap2 { white-space: normal; overflow-wrap: anywhere; }
+  body.norows .controls, body.norows .save-row, body.norows .legend, body.norows .gear-wrap { display: none; }
+  .norows-msg { margin: 18px 0 8px; font-size: 13px; color: var(--color-text-muted); }
   .title2.grad { background: var(--gradient-brand-vertical); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .t2-ev { font-family: var(--evfont, inherit); }
   .t-ev { font-family: var(--evfont, inherit); position: relative; top: var(--evdy, 2px); }   /* アイコンと高さを合わせる */
