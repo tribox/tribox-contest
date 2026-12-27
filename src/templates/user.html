@@ -1,4 +1,4 @@
-[% set title = id %] [% set page_url = contest_url + '/user/' + id %]
+[% set title = id %] [% set page_url = (contest_url | trim("/")) + '/user/' + id %]
 
 <!DOCTYPE html>
 <html lang="ja" ng-app="contestApp">

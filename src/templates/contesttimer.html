@@ -1,11 +1,11 @@
-[% set title = "Contest Timer " + cid + " (" + eid + ")"%]
-[% set page_url = contest_url + "/contest/" + cid + "/" + eid + "/timer" %]
+[% set title = (eid | event_name) + " Timer – " + (cid | week_label) %]
+[% set page_url = (contest_url | trim("/")) + "/contest/" + cid + "/" + eid + "/timer" %]
 
 <!DOCTYPE html>
 <html lang="ja" ng-app="contestApp">
 <head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb# article: http://ogp.me/ns/article#">
     [% import "components/header.html" as header %]
-    [[ header.print(title=title, description=contest_description, sitename=contest_name, contest_url=contest_url, page_url=page_url) ]]
+    [[ header.print(title=title, description=contest_description, sitename=contest_name, contest_url=contest_url, page_url=page_url, event=eid) ]]
     <link rel="stylesheet" media="screen" href="[[ url_for('static', filename='stylesheets/timer.css') ]]">
     <link rel="stylesheet" media="screen" href="[[ url_for('static', filename='stylesheets/toggle.css') ]]">
 
