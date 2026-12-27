@@ -7,7 +7,7 @@ import subprocess
 import time
 import urllib.request
 
-from flask import Flask, make_response, redirect, render_template, request, send_from_directory
+from flask import Flask, abort, make_response, redirect, render_template, request, send_from_directory
 
 from src.models.verifying import Verifying
 from src.models.customer import Customer
@@ -47,6 +47,22 @@ def is_bf_bo5(cid):
     return cid.isdecimal() and int(cid) >= BF_BO5_FROM
 
 app.jinja_env.globals.update(BF_BO5_FROM=BF_BO5_FROM, is_bf_bo5=is_bf_bo5)
+
+
+# URL に含まれる ID の形式。合わないものはテンプレートに渡さず 404 にする
+URL_ID_PATTERNS = {
+    "cid": r"[0-9]{7}",
+    "eid": r"[0-9a-z]{3,8}",
+    "sid": r"[0-9]{5}",
+    "id": r"[0-9A-Za-z_]{1,15}",
+}
+
+@app.before_request
+def validate_url_ids():
+    for name, value in (request.view_args or {}).items():
+        pattern = URL_ID_PATTERNS.get(name)
+        if pattern and not re.fullmatch(pattern, value):
+            abort(404)
 
 
 # 定数 from 環境変数
@@ -94,12 +110,14 @@ def get_store_db_connection():
 @app.route("/")
 def index():
     event = request.args.get("e", default="")
+    if event not in page_meta.EVENT_NAMES:
+        event = ""
     return render_template(
         "index.html",
         contest_name=CONTEST_NAME,
         contest_description=CONTEST_DESCRIPTION,
         contest_url=CONTEST_URL,
-        page_url=request.url,
+        page_url=request.base_url + (f"?e={event}" if event else ""),
         event=event,
         firebaseapp_contest=FIREBASEAPP_CONTEST,
         firebaseapp_contest_apikey=FIREBASEAPP_CONTEST_APIKEY,
