@@ -89,6 +89,16 @@ var Users, Usersecrets;
 // 優勝者 (333の)
 var winner;
 
+// 3x3x3 目隠しはこの節から Best of 5 (src/app.py の BF_BO5_FROM と合わせる)
+var BF_BO5_FROM = 2027101;
+
+var attemptsOf = function(Events, eid, contestId) {
+    if (eid == 'e333bf' && parseInt(contestId.replace(/^c/, ''), 10) < BF_BO5_FROM) {
+        return 3;
+    }
+    return Events[eid].attempts;
+};
+
 // 書き込むデータ (順位、シーズンポイント、当選)
 var ready = {};
 // 契約アカウント用
@@ -737,7 +747,7 @@ var checkResults = function() {
                         Object.keys(results[eid]).forEach(function(uid) {
                             if (!(results[eid][uid]._dummy) && results[eid][uid].endAt) {
                                 //console.dir(results[eid][uid]);
-                                var result = calcResult(Events[eid].method, Events[eid].format, results[eid][uid].details.slice(0, Events[eid].attempts));
+                                var result = calcResult(Events[eid].method, Events[eid].format, results[eid][uid].details.slice(0, attemptsOf(Events, eid, targetContest)));
                                 //console.dir(result);
 
                                 var _ready = {
