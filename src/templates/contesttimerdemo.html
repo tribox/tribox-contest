@@ -40,7 +40,9 @@
             </div>
             <div ng-show="authLoaded && contestLoaded && contestTimerLoaded">
               [% import "components/authinfo.html" as authinfo %] [[
-              authinfo.print("demo") ]]
+              authinfo.print(eid=demo_eid, demo=True) ]]
+              [% import "components/eventnotice.html" as eventnotice %] [[
+              eventnotice.confirm(demo_eid) ]]
 
               <div>
                 <div style="display: none">
@@ -106,6 +108,7 @@
                   contestscrambles.print(eid="demo", showIndividual=true) ]]
 
                   <div id="timerArea">
+                    [[ eventnotice.pill(demo_eid) ]]
                     <div id="timerText">0.000</div>
 
                     <div id="timerNote"></div>
@@ -127,7 +130,7 @@
                 <!-- /#touchArea -->
 
                 [% import "contesttimeform.html" as contesttimeform %] [[
-                contesttimeform.print(eid=eid, useInput=False, clickable=True)
+                contesttimeform.print(eid=demo_eid, useInput=False, clickable=True)
                 ]]
 
                 <p id="input-completed" class="margin-top-20 text-center hide">
@@ -203,6 +206,17 @@
           "$scope",
           "$timeout",
           function ($scope, $timeout) {
+            // 片手・目隠しは、1本目を始める前に確認を出す
+            var eventNeedsConfirm = [[ eventnotice.is_warn_js(demo_eid) ]];
+            var setEventConfirm = function (pending) {
+              $scope.eventConfirmPending = pending;
+              window.TriboxContest.eventConfirmPending = pending;
+            };
+            $scope.eventConfirmAccept = function () {
+              setEventConfirm(false);
+            };
+            setEventConfirm(false);
+
             firebase.auth().onAuthStateChanged(function (authData) {
               $scope.invalidPage = false;
               $scope.contestTimerLoaded = false;
@@ -239,7 +253,7 @@
               if (authData) {
                 contestRef
                   .child("events")
-                  .child("e333")
+                  .child("e[[ demo_eid ]]")
                   .child("hasInspection")
                   .once(
                     "value",
@@ -262,14 +276,14 @@
                       contestRef
                         .child("resultsdemo")
                         .child("demo")
-                        .child("e333")
+                        .child("e[[ demo_eid ]]")
                         .child(authData.uid)
                         .once("value", function (snapResult) {
                           if (!snapResult.exists()) {
                             contestRef
                               .child("resultsdemo")
                               .child("demo")
-                              .child("e333")
+                              .child("e[[ demo_eid ]]")
                               .child(authData.uid)
                               .set(
                                 {
@@ -284,6 +298,7 @@
                                   }
                                   showScramble($scope.scrambleIndex);
                                   $timeout(function () {
+                                    setEventConfirm(eventNeedsConfirm);
                                     $scope.contestTimerLoaded = true;
                                   });
                                 }
@@ -300,8 +315,11 @@
                                 $scope.scrambleIndex++;
                               }
                               showScramble($scope.scrambleIndex);
+                              setEventConfirm(
+                                eventNeedsConfirm && $scope.scrambleIndex == 0
+                              );
                               if (
-                                window.TriboxContest.events["e333"].attempts <=
+                                window.TriboxContest.events["e[[ demo_eid ]]"].attempts <=
                                 $scope.scrambleIndex
                               ) {
                                 angular
@@ -365,7 +383,7 @@
 
               var showScramble = function (index) {
                 $timeout(function () {
-                  var attempts = window.TriboxContest.events["e333"].attempts;
+                  var attempts = window.TriboxContest.events["e[[ demo_eid ]]"].attempts;
                   if (attempts <= index) {
                     // 全試技終了: スクランブルの代わりに終了メッセージを表示
                     $scope.scrambleFinished = true;
@@ -379,7 +397,7 @@
                     angular.element(document.getElementById("scramble-finished")).addClass("hide");
                   }
                   $scope.resultsDetail = $scope.turnOnButtons(
-                    window.TriboxContest.events["e333"].format,
+                    window.TriboxContest.events["e[[ demo_eid ]]"].format,
                     $scope.results
                   );
                 });
@@ -469,7 +487,7 @@
                   contestRef
                     .child("resultsdemo")
                     .child("demo")
-                    .child("e333")
+                    .child("e[[ demo_eid ]]")
                     .child(authData.uid)
                     .child("details")
                     .set($scope.results, function (error) {
@@ -477,7 +495,7 @@
                         contestRef
                           .child("resultsdemo")
                           .child("demo")
-                          .child("e333")
+                          .child("e[[ demo_eid ]]")
                           .child(authData.uid)
                           .child("details")
                           .once(
@@ -490,7 +508,7 @@
                                 document.getElementById("input-completed")
                               );
                               var attempts =
-                                  window.TriboxContest.events["e333"].attempts,
+                                  window.TriboxContest.events["e[[ demo_eid ]]"].attempts,
                                 count = 0;
                               for (var i = 0; i < attempts; i++) {
                                 if (_results[i] != null) {
@@ -759,6 +777,9 @@
               };
 
               document.addEventListener("keydown", function (e) {
+                if (window.TriboxContest.eventConfirmPending) {
+                  return;
+                }
                 //document.getElementById('keydown').innerHTML = e.keyCode + ':' + e.code + ' (' + Date.now() + ')';
                 hasInspection = window.TriboxContest.hasInspection;
                 if (
@@ -794,6 +815,9 @@
                 }
               });
               document.addEventListener("keyup", function (e) {
+                if (window.TriboxContest.eventConfirmPending) {
+                  return;
+                }
                 //document.getElementById('keyup').innerHTML = e.keyCode + ':' + e.code + ' (' + Date.now() + ')';
                 if (isTouchingStop) {
                   isTouchingStop = false;
@@ -833,6 +857,9 @@
               if (window.TouchEvent) {
                 var touchArea = document.getElementById("touchArea");
                 touchArea.addEventListener("touchstart", function (e) {
+                if (window.TriboxContest.eventConfirmPending) {
+                  return;
+                }
                   //document.getElementById('keydown').innerHTML = 'touchstart (' + Date.now() + ' ' + e.changedTouches[0].pageX + ' ' + e.changedTouches[0].pageY + ')';
                   touchX = e.changedTouches[0].pageX;
                   touchY = e.changedTouches[0].pageY;
@@ -869,6 +896,9 @@
                   }
                 });
                 document.addEventListener("touchend", function (e) {
+                if (window.TriboxContest.eventConfirmPending) {
+                  return;
+                }
                   //document.getElementById('keyup').innerHTML = 'touchend (' + Date.now() + ' ' + e.changedTouches[0].pageX + ' ' + e.changedTouches[0].pageY + ')';
                   if (isTouchingStop) {
                     isTouchingStop = false;
@@ -1023,7 +1053,7 @@
                   contestRef
                     .child("resultsdemo")
                     .child("demo")
-                    .child("e333")
+                    .child("e[[ demo_eid ]]")
                     .child(authData.uid)
                     .set(null, function (error) {
                       if (error) {

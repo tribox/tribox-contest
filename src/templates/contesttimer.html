@@ -31,6 +31,8 @@
 
         [% import "components/authinfo.html" as authinfo %]
         [[ authinfo.print(eid=eid) ]]
+        [% import "components/eventnotice.html" as eventnotice %]
+        [[ eventnotice.confirm(eid) ]]
 
     <div ng-hide="existsContest">
         <p class="color-error">
@@ -77,6 +79,7 @@
             [[ contestscrambles.print(eid=eid, showIndividual=True) ]]
 
             <div id="timerArea">
+                [[ eventnotice.pill(eid) ]]
                 <div id="timerText">0.000</div>
 
                 <div id="timerNote"></div>
@@ -124,6 +127,17 @@ if('[[ eid ]]' == "333fm") {
     $scope.contestTimerLoaded = true;
 
 } else {
+// 片手・目隠しは、1本目を始める前に確認を出す
+var eventNeedsConfirm = [[ eventnotice.is_warn_js(eid) ]];
+var setEventConfirm = function(pending) {
+    $scope.eventConfirmPending = pending;
+    window.TriboxContest.eventConfirmPending = pending;
+};
+$scope.eventConfirmAccept = function() {
+    setEventConfirm(false);
+};
+setEventConfirm(false);
+
 firebase.auth().onAuthStateChanged(function(authData) {
     $scope.invalidPage = false;
     $scope.contestTimerLoaded = false;
@@ -192,6 +206,7 @@ firebase.auth().onAuthStateChanged(function(authData) {
                         }
                         showScramble($scope.scrambleIndex);
                         $timeout(function() {
+                            setEventConfirm(eventNeedsConfirm);
                             $scope.contestTimerLoaded = true;
                         });
                     });
@@ -210,6 +225,7 @@ firebase.auth().onAuthStateChanged(function(authData) {
                                 ($scope.scrambleIndex)++;
                             }
                             showScramble($scope.scrambleIndex);
+                            setEventConfirm(eventNeedsConfirm && $scope.scrambleIndex == 0);
                             if (window.TriboxContest.events['e[[ eid ]]'].attempts <= $scope.scrambleIndex) {
                                 angular.element(document.getElementById('input-completed')).removeClass('hide');
                                 document.getElementById('timerNote').innerHTML = window.TriboxContest.timerFinishText;
@@ -550,6 +566,7 @@ firebase.auth().onAuthStateChanged(function(authData) {
     };
 
     document.addEventListener('keydown', function(e) {
+        if (window.TriboxContest.eventConfirmPending) { return; }
         //document.getElementById('keydown').innerHTML = e.keyCode + ':' + e.code + ' (' + Date.now() + ')';
         hasInspection = window.TriboxContest.hasInspection;
         if (isRunning && REJECTING_STOPTIMER_TH < Date.now() - startTime) {
@@ -570,6 +587,7 @@ firebase.auth().onAuthStateChanged(function(authData) {
         }
     });
     document.addEventListener('keyup', function(e) {
+        if (window.TriboxContest.eventConfirmPending) { return; }
         //document.getElementById('keyup').innerHTML = e.keyCode + ':' + e.code + ' (' + Date.now() + ')';
         if (isTouchingStop) {
             isTouchingStop = false;
@@ -595,6 +613,7 @@ firebase.auth().onAuthStateChanged(function(authData) {
     if (window.TouchEvent) {
         var touchArea = document.getElementById('touchArea');
         touchArea.addEventListener('touchstart', function(e) {
+        if (window.TriboxContest.eventConfirmPending) { return; }
             //document.getElementById('keydown').innerHTML = 'touchstart (' + Date.now() + ' ' + e.changedTouches[0].pageX + ' ' + e.changedTouches[0].pageY + ')';
             touchX = e.changedTouches[0].pageX;
             touchY = e.changedTouches[0].pageY;
@@ -617,6 +636,7 @@ firebase.auth().onAuthStateChanged(function(authData) {
             }
         });
         document.addEventListener('touchend', function(e) {
+        if (window.TriboxContest.eventConfirmPending) { return; }
             //document.getElementById('keyup').innerHTML = 'touchend (' + Date.now() + ' ' + e.changedTouches[0].pageX + ' ' + e.changedTouches[0].pageY + ')';
             if (isTouchingStop) {
                 isTouchingStop = false;
