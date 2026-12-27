@@ -6,6 +6,10 @@
   color: var(--color-link);
 }
 
+.index-content a.btn.btn-tweet {
+  color: #ffffff;
+}
+
 .index-lead {
   font-size: 14px;
   line-height: 1.8;

@@ -20,7 +20,7 @@
 
     <div ng-controller="AuthCtrl"><div ng-controller="IndexCtrl" class="index-content">
 
-        <div id="modal-overlay" class="hide" ng-show="justLogout || pleaseLogin"></div>
+        <div id="modal-overlay" class="hide" ng-show="justLogout || pleaseLogin || justDone"></div>
         <div id="modal-logout" class="modal-content hide" ng-show="justLogout || pleaseLogin">
             <p ng-show="justLogout">
                 <i class="fa fa-check"></i>
@@ -32,6 +32,19 @@
             </p>
             <p>
                 <a id="modal-logout-close" class="modal-close">閉じる</a>
+            </p>
+        </div>
+
+        <div id="modal-done" class="modal-content modal-content-center" ng-cloak ng-show="justDone">
+            <p>
+                <i class="fa fa-check"></i>
+                "{{ justDone.name }}" の結果送信が完了しました。<br>
+                結果発表まではタイムの公開をお控えください。<br>
+                <a ng-href="{{ justDone.shareUrl }}" class="btn btn-tweet" target="_blank" rel="noopener">
+                    <i class="fa fa-twitter"></i> Tweet</a>
+            </p>
+            <p>
+                <a id="modal-done-close" class="modal-close">閉じる</a>
             </p>
         </div>
 
@@ -177,6 +190,20 @@ app.controller('IndexCtrl', ['$scope', '$timeout', '$interval', function($scope,
 
                         var eventGroups = TriboxContest.groupEvents(inProgressContest && inProgressContest.events);
 
+                        // 記録を送信した直後
+                        var doneEid = getUrlVars().done;
+                        if (authData && doneEid && events.hasOwnProperty('e' + doneEid)) {
+                            var doneEvent = events['e' + doneEid];
+                            $timeout(function() {
+                                $scope.justDone = {
+                                    name: doneEvent.name,
+                                    shareUrl: 'https://twitter.com/share?url=' + encodeURIComponent('[[ contest_url | trim("/") ]]/?e=' + doneEid) +
+                                        '&text=' + encodeURIComponent(doneEvent.name + ' に参加しました！\n' + inProgressContest.contestName + '\n締め切りは毎週日曜21時です。') +
+                                        '&related=triboxContest'
+                                };
+                            });
+                        }
+
                         if (!(inProgressContest._dummy) && authData) {
                             inProgressContest.events.forEach(function(e) {
                                 contestRef.child('results').child(inProgress).child(e).child(authData.uid).once('value', function(snapResult) {
@@ -247,6 +274,7 @@ app.controller('IndexCtrl', ['$scope', '$timeout', '$interval', function($scope,
         });
 
         $scope.justLogout = null;
+        $scope.justDone = null;
         if (!authData) {
             var vars = getUrlVars();
             if (vars.logout) {
@@ -296,9 +324,13 @@ app.controller('IndexCtrl', ['$scope', '$timeout', '$interval', function($scope,
             modalOverlayNgElem.addClass('hide');
             modalLogoutNgElem.addClass('hide');
             history.replaceState('', '', '/');
+            $timeout(function() {
+                $scope.justDone = null;
+            });
         };
         modalOverlayElem.onclick = closeModal;
         modalLogoutCloseElem.onclick = closeModal;
+        document.getElementById('modal-done-close').onclick = closeModal;
 
     }); // onAuthStateChange
 }]);
