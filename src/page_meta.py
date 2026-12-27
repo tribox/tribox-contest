@@ -20,7 +20,7 @@ EVENT_NAMES = {
 }
 
 # 種目以外のカード画像
-PAGE_CARDS = ("top", "season-ranking", "puzzle-ranking")
+PAGE_CARDS = ("top", "weekly-results", "season-ranking", "puzzle-ranking")
 DEFAULT_CARD = "top"
 
 
