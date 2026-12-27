@@ -735,7 +735,8 @@ table.profile td {
   background: #faf0d1;
 }
 
-.event-format-best3 {
+.event-format-best3,
+.event-format-best5 {
   background: #d6f5d6;
 }
 
