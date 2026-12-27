@@ -220,3 +220,58 @@ html {
 .user-profile-flag {
   box-shadow: 0 0 2px rgba(0, 0, 0, 0.35);
 }
+
+/* 成長グラフを出す・出さないのスイッチ（名前の行の右端）。スイッチの形は tribox SELECT の絞り込みのスイッチと同じ */
+.user-growth-switch {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: normal;
+  color: var(--color-text-muted);
+  user-select: none;
+}
+.user-growth-switch.is-on,
+.user-growth-switch:hover {
+  color: var(--color-text);
+}
+.user-growth-switch-icon {
+  display: inline-flex;
+  align-items: center;
+}
+.user-switch {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.user-switch-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.18);
+  border-radius: 8px;
+  transition: background-color 0.16s ease;
+}
+.user-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.16s ease;
+}
+.user-growth-switch.is-on .user-switch-track {
+  background-color: #28cd41;
+}
+.user-growth-switch.is-on .user-switch-thumb {
+  transform: translateX(12px);
+}

@@ -122,7 +122,7 @@
 
               <table class="user-profile-table">
                 <tbody>
-                  <tr>
+                  <tr ng-show="thisUserData.organization">
                     <th>所属</th>
                     <td>{{ thisUserData.organization }}</td>
                   </tr>
@@ -170,10 +170,58 @@
                 </tbody>
               </table>
 
+              <!-- 成長グラフ（独立したページ /user/<id>/growth を窓としてはめ込む。切っているあいだは読み込まない）。
+                   出す・出さないは、名前の行の右端のスイッチで切り替える -->
+              <iframe
+                id="growth-frame"
+                title="成長グラフ"
+                scrolling="no"
+                data-src="/user/[[id]]/growth?embed=1&card=1"
+                style="display: none; width: calc(100% + 20px); margin: 14px -10px 0; border: 0; height: 0"
+              ></iframe>
+              <script>
+                (function () {
+                  var KEY = "user-growth-open";
+                  var f = document.getElementById("growth-frame");
+                  var open = true;
+                  try { open = localStorage.getItem(KEY) !== "0"; } catch (e) {}
+                  // 成長グラフのアイコン：軸の中を、太い線が右下がりに走り（タイムが縮む向き）、まわりに点が散る
+                  var ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<path d="M2 2v12h12"/><path d="M4.5 4.5C7 5 7.5 9 10 9s2 2 4 2" stroke-width="2"/>' +
+                    '<g fill="currentColor" stroke="none" opacity=".45"><circle cx="5.8" cy="8.2" r="1"/><circle cx="8.3" cy="4" r="1"/><circle cx="12" cy="6.3" r="1"/></g></svg>';
+                  var sw = document.createElement("span");
+                  sw.className = "user-growth-switch";
+                  sw.setAttribute("role", "switch");
+                  sw.setAttribute("tabindex", "0");
+                  sw.setAttribute("aria-label", "成長グラフ");
+                  sw.setAttribute("aria-controls", "growth-frame");
+                  sw.title = "成長グラフ";
+                  sw.innerHTML = '<span class="user-growth-switch-icon">' + ICON + '</span><span class="user-switch"><span class="user-switch-track"></span><span class="user-switch-thumb"></span></span>';
+                  var h = document.querySelector(".user-name");
+                  h.insertBefore(sw, h.firstChild);
+                  function apply() {
+                    if (open && !f.getAttribute("src")) f.setAttribute("src", f.getAttribute("data-src"));
+                    f.style.display = open ? "block" : "none";
+                    sw.classList.toggle("is-on", open);
+                    sw.setAttribute("aria-checked", open ? "true" : "false");
+                  }
+                  function toggle() {
+                    open = !open;
+                    try { localStorage.setItem(KEY, open ? "1" : "0"); } catch (e) {}
+                    apply();
+                  }
+                  sw.addEventListener("click", toggle);
+                  sw.addEventListener("keydown", function (e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); } });
+                  window.addEventListener("message", function (e) {
+                    if (e.source === f.contentWindow && e.data && e.data.growthH) f.style.height = e.data.growthH + "px";
+                  });
+                  apply();
+                })();
+              </script>
+
               <h3 class="user-section-title">今シーズンのコンテスト参加履歴</h3>
 
               <div ng-show="(authData.uid == thisUsername.uid) || hasParticipatedEvents">
-                <h4 class="user-subtitle">競技一覧</h4>
                 <div class="contestresult-picker-event">
                   <a
                     class="contestresult-picker-event-item"
