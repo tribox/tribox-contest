@@ -19,6 +19,8 @@ var EventsPriorities = {
     'e333bf': 70.0,
     'e333fm': 80.0,
     'e333oh': 90.0,
+    'eclock': 110.0,
+    'efto': 115.0,
     'eminx': 120.0,
     'epyram': 130.0,
     'esq1': 150.0

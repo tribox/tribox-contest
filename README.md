@@ -11,7 +11,7 @@ URL: https://contest.tribox.com/
 * Docker
 * Docker Compose
 * Node.js v20
-* [TNoodle](https://github.com/cubing/tnoodle) v0.14.0
+* [TNoodle](https://github.com/thewca/tnoodle) v1.3.1
 * [Sarumawashi](https://github.com/kotarot/Sarumawashi)
 * wca-importer
 * [PHPMailer](https://github.com/PHPMailer/PHPMailer) is needed in the `contestmanager` directory.
@@ -195,9 +195,7 @@ rm -rf 201901
 
 まず、別のシェルもしくは別のホストでtnoodleを立ち上げる。
 ```bash
-cd /path/to/tnoodle
-./tmt make dist -p wca  # これはビルドコマンドなので不必要なら省略
-java -jar wca/dist/TNoodle-WCA.jar  # TNoodle起動
+java -jar TNoodle-WCA-1.3.1.jar --nobrowser --noiconbar
 ```
 
 2027年前半期 (20271) を作成する前に一度だけ、3x3x3 目隠しの試技数を 5 に変更する。先に `src/` をデプロイしておくこと（それより前の節は `src/app.py` の `BF_BO5_FROM` により 3 回のまま扱われる）。

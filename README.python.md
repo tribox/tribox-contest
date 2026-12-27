@@ -16,7 +16,7 @@
 * Poetry
 * Python 3.12
 * Node.js v8.14.0
-* [TNoodle](https://github.com/cubing/tnoodle) v0.14.0
+* [TNoodle](https://github.com/thewca/tnoodle) v1.3.1
 * [Sarumawashi](https://github.com/kotarot/Sarumawashi)
 * wca-importer
 * [PHPMailer](https://github.com/PHPMailer/PHPMailer) is needed in the `contestmanager` directory.
